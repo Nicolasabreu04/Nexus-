@@ -1,8 +1,9 @@
+import { STATUS_DOCUMENTO } from '../models/status.js'
 import { gerarNomenclatura, montarPastaDestino } from '../utils/nomenclatura.js'
-import { lerDocumentosDb } from './api/colecoes.js'
+import { lerDocumentosDb, lerHistoricoDb, lerNomenclaturaDb } from './api/colecoes.js'
 import { ErroDeNegocio } from './api/erros.js'
 import { salvarColecao, simularLatencia } from './api/mockDb.js'
-import { gravarEventosDoDocumento } from './historicoService.js'
+import { gravarEvento, gravarEventosDoDocumento } from './historicoService.js'
 
 /**
  * Serviço de documentos fiscais.
@@ -26,6 +27,10 @@ export async function listarDocumentos() {
  * e `dados.leituraAutomatica` ({ camposLidos, camposSugeridos }) ficam registrados para rastreabilidade.
  * As operações também são gravadas no histórico de processamento.
  *
+ * O nome final segue o layout de renomeação vigente; a versão do layout fica registrada
+ * no documento (`versaoNomenclatura`). Mudanças futuras no layout não renomeiam
+ * documentos já organizados.
+ *
  * @param {{ dados: object, arquivo: { nome: string, extensao: string, tamanho: number }, responsavel: string }} entrada
  * @throws {ErroDeNegocio} se a mesma chave de acesso, ou a mesma NF do mesmo fornecedor, já estiver registrada.
  */
@@ -41,12 +46,14 @@ export async function registrarDocumento({ dados, arquivo, responsavel }) {
     throw new ErroDeNegocio(`A NF ${dados.numeroNf} de ${dados.fornecedor} já está registrada no sistema.`)
   }
 
+  const modelo = lerNomenclaturaDb()
   const agora = new Date().toISOString()
   const documento = {
     id: `doc-${Date.now().toString(36)}`,
     ...dados,
     arquivoOriginal: arquivo,
-    nomeFinal: gerarNomenclatura({ ...dados, extensao: arquivo.extensao }),
+    nomeFinal: gerarNomenclatura({ ...dados, extensao: arquivo.extensao }, modelo),
+    versaoNomenclatura: modelo.versao,
     pastaDestino: montarPastaDestino(dados),
     status: 'processado',
     observacao: null,
@@ -58,4 +65,104 @@ export async function registrarDocumento({ dados, arquivo, responsavel }) {
   salvarColecao('documentos', [documento, ...documentos])
   gravarEventosDoDocumento(documento)
   return documento
+}
+
+// --- Ciclo de vida do documento ---------------------------------------------------
+//
+//   pendente ──► em_conferencia ──► processado
+//      │               │                ▲
+//      └──────►  inconsistente ─────────┘  (após correção)
+//
+// Cada transição grava um evento no histórico com o responsável.
+
+/** Situações em que o documento ainda pode ser conferido e classificado. */
+export const STATUS_EM_ABERTO = ['pendente', 'em_conferencia', 'inconsistente']
+
+function atualizarDocumento(id, alterar) {
+  // Garante que o histórico inicial já exista ANTES da alteração; senão ele seria
+  // reconstruído a partir do documento já alterado e duplicaria o evento desta ação.
+  lerHistoricoDb()
+  const documentos = lerDocumentosDb()
+  const atual = documentos.find((d) => d.id === id)
+  if (!atual) throw new ErroDeNegocio('Documento não encontrado.')
+  const novo = alterar(atual)
+  salvarColecao('documentos', documentos.map((d) => (d.id === id ? novo : d)))
+  return novo
+}
+
+function exigirStatus(documento, permitidos, acao) {
+  if (!permitidos.includes(documento.status)) {
+    throw new ErroDeNegocio(`Não é possível ${acao}: o documento está "${STATUS_DOCUMENTO[documento.status]?.rotulo ?? documento.status}".`)
+  }
+}
+
+/** Pendente → em conferência. Futuro: POST /documentos/{id}/enviar-conferencia */
+export async function enviarParaConferencia(id, responsavel) {
+  await simularLatencia(300)
+  const documento = atualizarDocumento(id, (atual) => {
+    exigirStatus(atual, ['pendente'], 'enviar para conferência')
+    return { ...atual, status: 'em_conferencia' }
+  })
+  gravarEvento(documento, {
+    operacao: 'envio_conferencia',
+    resultado: 'pendente',
+    detalhe: 'Enviado para conferência dos dados',
+    responsavel,
+  })
+  return documento
+}
+
+/** Pendente/em conferência → com inconsistência. Futuro: POST /documentos/{id}/inconsistencia */
+export async function registrarInconsistencia(id, observacao, responsavel) {
+  await simularLatencia(300)
+  const documento = atualizarDocumento(id, (atual) => {
+    exigirStatus(atual, ['pendente', 'em_conferencia'], 'registrar inconsistência')
+    return { ...atual, status: 'inconsistente', observacao: observacao.trim() }
+  })
+  gravarEvento(documento, { operacao: 'validacao', resultado: 'falha', detalhe: documento.observacao, responsavel })
+  return documento
+}
+
+/**
+ * Conclui a conferência: aplica os dados de classificação, gera o nome final com o
+ * layout vigente e marca como processado. Futuro: POST /documentos/{id}/classificar
+ *
+ * @param {{ filial, departamento, tipoReferencia, numeroReferencia, pagamento, vencimento }} dados  vencimento em ISO
+ */
+export async function concluirClassificacao(id, dados, responsavel) {
+  await simularLatencia(500)
+  const modelo = lerNomenclaturaDb()
+  const agora = new Date().toISOString()
+
+  const documento = atualizarDocumento(id, (atual) => {
+    exigirStatus(atual, STATUS_EM_ABERTO, 'classificar')
+    if (atual.dataEmissao && dados.vencimento < atual.dataEmissao) {
+      throw new ErroDeNegocio('O vencimento não pode ser anterior à data de emissão da nota.')
+    }
+    const classificado = { ...atual, ...dados }
+    return {
+      ...classificado,
+      nomeFinal: gerarNomenclatura({ ...classificado, extensao: atual.arquivoOriginal.extensao }, modelo),
+      versaoNomenclatura: modelo.versao,
+      pastaDestino: montarPastaDestino(classificado),
+      status: 'processado',
+      observacao: null,
+      processadoEm: agora,
+      responsavel,
+    }
+  })
+
+  gravarEvento(documento, {
+    operacao: 'classificacao',
+    resultado: 'sucesso',
+    detalhe: `Conferido e classificado em ${documento.pastaDestino}`,
+    responsavel,
+  })
+  return documento
+}
+
+/** Quantidade de documentos que exigem ação (menu lateral). Futuro: GET /documentos/pendencias */
+export async function contarDocumentosEmAberto() {
+  await simularLatencia(100)
+  return lerDocumentosDb().filter((d) => STATUS_EM_ABERTO.includes(d.status)).length
 }

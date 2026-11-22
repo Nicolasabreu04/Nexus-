@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { SidebarProvider } from '../../context/SidebarContext.jsx'
 import { useAuth } from '../../hooks/useAuth.js'
 import { usePageMeta } from '../../hooks/usePageMeta.js'
+import { usePreferencias } from '../../hooks/usePreferencias.js'
 import { Header } from '../header/Header.jsx'
 import { Sidebar } from '../sidebar/Sidebar.jsx'
 import { Button } from '../ui/Button.jsx'
@@ -14,6 +15,8 @@ import { PageSkeleton } from './PageSkeleton.jsx'
 export function AppLayout() {
   const { sair } = useAuth()
   const { titulo } = usePageMeta()
+  const { preferencias } = usePreferencias()
+  const { nomeSistema } = preferencias
   const [confirmandoSaida, setConfirmandoSaida] = useState(false)
 
   async function confirmarSaida() {
@@ -26,7 +29,7 @@ export function AppLayout() {
 
   return (
     <SidebarProvider>
-      <title>{titulo ? `${titulo} · NEXUS NF` : 'NEXUS NF'}</title>
+      <title>{titulo ? `${titulo} · ${nomeSistema}` : nomeSistema}</title>
 
       <a
         href="#conteudo"
@@ -41,7 +44,8 @@ export function AppLayout() {
         <div className="flex min-w-0 flex-1 flex-col">
           <Header onLogout={() => setConfirmandoSaida(true)} />
           <main id="conteudo" className="mx-auto w-full max-w-[1400px] flex-1 animate-fade-in px-4 py-6 sm:px-6 lg:px-8">
-            <Suspense fallback={<PageSkeleton />}>
+            {/* A chave recria a página quando o formato de data muda, para reexibir todas as datas. */}
+            <Suspense key={preferencias.formatoData} fallback={<PageSkeleton />}>
               <Outlet />
             </Suspense>
           </main>
@@ -52,7 +56,7 @@ export function AppLayout() {
         open={confirmandoSaida}
         onClose={() => setConfirmandoSaida(false)}
         size="sm"
-        title="Sair do NEXUS NF?"
+        title={`Sair do ${nomeSistema}?`}
         description="Você precisará entrar novamente para acessar o sistema."
         footer={
           <>

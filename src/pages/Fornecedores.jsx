@@ -25,6 +25,7 @@ import {
 
 const CONFIG = {
   listar: listarFornecedores,
+  colecoes: ['fornecedores', 'documentos'],
   criar: criarFornecedor,
   atualizar: atualizarFornecedor,
   alterarStatus: alterarStatusFornecedor,
@@ -36,7 +37,7 @@ const CONFIG = {
 export default function Fornecedores() {
   const { titulo, descricao } = usePageMeta()
   const cadastro = useCadastro(CONFIG)
-  const semCadastro = useServico(listarFornecedoresSemCadastro)
+  const semCadastro = useServico(listarFornecedoresSemCadastro, { recarregarQuando: ['fornecedores', 'documentos'] })
   const { paginaAtual, formulario } = cadastro
 
   async function salvar(dados) {

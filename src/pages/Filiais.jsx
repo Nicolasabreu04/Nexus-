@@ -23,6 +23,7 @@ import {
 
 const CONFIG = {
   listar: listarFiliais,
+  colecoes: ['filiais', 'documentos'],
   criar: criarFilial,
   atualizar: atualizarFilial,
   alterarStatus: alterarStatusFilial,

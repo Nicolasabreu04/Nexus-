@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { Check, CircleAlert, Copy, FileText, FolderOpen, History } from 'lucide-react'
+import { Check, CircleAlert, ClipboardCheck, Copy, FileText, FolderOpen, History, Send, TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router'
 import { DepartamentoTag } from '../../components/documentos/DepartamentoTag.jsx'
 import { StatusBadge } from '../../components/documentos/StatusBadge.jsx'
@@ -119,7 +119,7 @@ function AbaDetalhes({ documento, filial, fornecedor }) {
 
 function LinhaDoTempoDocumento({ documentoId }) {
   const carregar = useCallback(() => listarEventosDoDocumento(documentoId), [documentoId])
-  const { dados: eventos } = useServico(carregar)
+  const { dados: eventos } = useServico(carregar, { recarregarQuando: ['historico'] })
 
   if (!eventos) {
     return (
@@ -186,6 +186,9 @@ function AbaInformacoes({ documento }) {
         <Item rotulo="Pasta de destino" mono>
           {documento.pastaDestino}
         </Item>
+        <Item rotulo="Layout de renomeação">
+          {documento.nomeFinal ? `Versão ${documento.versaoNomenclatura ?? 1}` : naoInformado}
+        </Item>
       </dl>
 
       <section aria-labelledby="linha-do-tempo-documento">
@@ -231,8 +234,53 @@ function Conteudo({ documento, aba, onAba, filial, fornecedor }) {
   )
 }
 
+/** Botões do rodapé conforme a situação do documento (ciclo de vida). */
+function AcoesDoStatus({ documento, onAcao, onEnviarConferencia, onFechar }) {
+  switch (documento.status) {
+    case 'pendente':
+      return (
+        <>
+          <Button variant="secondary" onClick={() => onEnviarConferencia(documento)}>
+            <Send />
+            Enviar para conferência
+          </Button>
+          <Button onClick={() => onAcao('conferir', documento)}>
+            <ClipboardCheck />
+            Conferir e classificar
+          </Button>
+        </>
+      )
+    case 'em_conferencia':
+      return (
+        <>
+          <Button variant="secondary" onClick={() => onAcao('inconsistencia', documento)}>
+            <TriangleAlert />
+            Registrar inconsistência
+          </Button>
+          <Button onClick={() => onAcao('conferir', documento)}>
+            <ClipboardCheck />
+            Conferir e classificar
+          </Button>
+        </>
+      )
+    case 'inconsistente':
+      return (
+        <Button onClick={() => onAcao('conferir', documento)}>
+          <ClipboardCheck />
+          Corrigir e classificar
+        </Button>
+      )
+    default:
+      return (
+        <Button variant="secondary" onClick={onFechar}>
+          Fechar
+        </Button>
+      )
+  }
+}
+
 /** Painel (modal) com os detalhes e a rastreabilidade de um documento. */
-export function DocumentoDetalhes({ documento, aba, onAba, onFechar, filial, fornecedor }) {
+export function DocumentoDetalhes({ documento, aba, onAba, onFechar, onAcao, onEnviarConferencia, filial, fornecedor }) {
   return (
     <Modal
       open={Boolean(documento)}
@@ -250,9 +298,12 @@ export function DocumentoDetalhes({ documento, aba, onAba, onFechar, filial, for
               <History className="size-4" aria-hidden="true" />
               Ver no histórico
             </Link>
-            <Button variant="secondary" onClick={onFechar}>
-              Fechar
-            </Button>
+            <AcoesDoStatus
+              documento={documento}
+              onAcao={onAcao}
+              onEnviarConferencia={onEnviarConferencia}
+              onFechar={onFechar}
+            />
           </>
         )
       }

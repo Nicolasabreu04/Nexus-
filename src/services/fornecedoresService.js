@@ -1,8 +1,7 @@
-import { FORNECEDORES_DEMO } from '../mocks/fornecedores.js'
 import { normalizarCnpj } from '../utils/masks.js'
-import { lerDocumentosDb } from './api/colecoes.js'
+import { lerDocumentosDb, lerFornecedoresDb } from './api/colecoes.js'
 import { ErroDeNegocio } from './api/erros.js'
-import { lerColecao, salvarColecao, simularLatencia } from './api/mockDb.js'
+import { salvarColecao, simularLatencia } from './api/mockDb.js'
 import { calcularUso, detalharUso } from './api/uso.js'
 
 /**
@@ -13,7 +12,7 @@ import { calcularUso, detalharUso } from './api/uso.js'
  * Por isso ele é único e não muda depois que há documentos registrados.
  */
 
-const lerFornecedores = () => lerColecao('fornecedores', () => FORNECEDORES_DEMO)
+const lerFornecedores = lerFornecedoresDb
 const comUso = (fornecedor, documentos) => ({
   ...fornecedor,
   ...calcularUso(documentos, 'fornecedor', fornecedor.nomePadronizado),

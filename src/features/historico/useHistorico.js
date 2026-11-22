@@ -6,8 +6,8 @@ import { FILTROS_HISTORICO, agruparPorDia, filtrarEventos, resumirEventos } from
 
 /** Estado da tela Histórico de Processamento: eventos, filtros (na URL), resumo e grupos por dia. */
 export function useHistorico() {
-  const eventos = useServico(listarEventos)
-  const filiais = useServico(listarFiliais)
+  const eventos = useServico(listarEventos, { recarregarQuando: ['historico'] })
+  const filiais = useServico(listarFiliais, { recarregarQuando: ['filiais'] })
   const { filtros, ativos, params, definir, limpar } = useFiltrosUrl(FILTROS_HISTORICO)
 
   const todos = eventos.dados ?? []

@@ -12,4 +12,5 @@ export const PAGINAS = {
   '/historico': lazy(() => import('../pages/Historico.jsx')),
   '/filiais': lazy(() => import('../pages/Filiais.jsx')),
   '/fornecedores': lazy(() => import('../pages/Fornecedores.jsx')),
+  '/configuracoes': lazy(() => import('../pages/Configuracoes.jsx')),
 }

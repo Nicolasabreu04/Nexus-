@@ -1,6 +1,15 @@
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { useAuth } from '../../hooks/useAuth.js'
 import { useFiltrosUrl } from '../../hooks/useFiltrosUrl.js'
 import { useServico } from '../../hooks/useServico.js'
-import { listarDocumentos } from '../../services/documentosService.js'
+import { ErroDeNegocio } from '../../services/api/erros.js'
+import {
+  concluirClassificacao,
+  enviarParaConferencia,
+  listarDocumentos,
+  registrarInconsistencia,
+} from '../../services/documentosService.js'
 import { listarFiliais } from '../../services/filiaisService.js'
 import { listarFornecedores } from '../../services/fornecedoresService.js'
 import { TAMANHOS_PAGINA, paginar } from '../../utils/paginacao.js'
@@ -11,12 +20,16 @@ const distintos = (lista, campo) => [...new Set(lista.map((item) => item[campo])
 
 /**
  * Estado da tela Documentos: carregamento, filtros (na URL), ordenação, paginação
- * e o documento aberto no painel de detalhes (?doc=id&aba=informacoes).
+ * o documento aberto no painel de detalhes (?doc=id&aba=informacoes) e as ações do
+ * ciclo de vida (enviar para conferência, registrar inconsistência, conferir e classificar).
  */
 export function useDocumentos() {
-  const documentos = useServico(listarDocumentos)
-  const filiais = useServico(listarFiliais)
-  const fornecedores = useServico(listarFornecedores)
+  const { usuario } = useAuth()
+  /** Ação em andamento: { tipo: 'conferir' | 'inconsistencia', documento } ou null. */
+  const [acao, setAcao] = useState(null)
+  const documentos = useServico(listarDocumentos, { recarregarQuando: ['documentos'] })
+  const filiais = useServico(listarFiliais, { recarregarQuando: ['filiais'] })
+  const fornecedores = useServico(listarFornecedores, { recarregarQuando: ['fornecedores'] })
   const { filtros, ativos, params, definir, limpar } = useFiltrosUrl(FILTROS_PADRAO)
 
   const ordem = ORDENACOES.some((o) => o.valor === params.get('ordem')) ? params.get('ordem') : 'recentes'
@@ -46,7 +59,45 @@ export function useDocumentos() {
   const documentoAberto = todos.find((d) => d.id === params.get('doc')) ?? null
   const abaAberta = params.get('aba') === 'informacoes' ? 'informacoes' : 'detalhes'
 
+  // --- Ações do ciclo de vida -------------------------------------------------------
+  /** Fecha o painel de detalhes (se aberto) e abre o formulário da ação. */
+  function iniciarAcao(tipo, documento) {
+    definir({ doc: '', aba: '' })
+    setAcao({ tipo, documento })
+  }
+
+  async function enviarConferencia(documento) {
+    try {
+      await enviarParaConferencia(documento.id, usuario.nome)
+      toast.success('Enviado para conferência', { description: `NF ${documento.numeroNf} · ${documento.fornecedor}` })
+    } catch (erro) {
+      toast.error('Não foi possível enviar para conferência', {
+        description: erro instanceof ErroDeNegocio ? erro.message : 'Tente novamente.',
+      })
+    }
+  }
+
+  /** Erros sobem para o formulário, que os exibe. */
+  async function confirmarConferencia(dados) {
+    const documento = await concluirClassificacao(acao.documento.id, dados, usuario.nome)
+    setAcao(null)
+    toast.success('Documento classificado e organizado', { description: documento.nomeFinal })
+    definir({ doc: documento.id, aba: '' })
+  }
+
+  async function confirmarInconsistencia(observacao) {
+    const documento = await registrarInconsistencia(acao.documento.id, observacao, usuario.nome)
+    setAcao(null)
+    toast.warning('Inconsistência registrada', { description: `NF ${documento.numeroNf} · ${observacao}` })
+  }
+
   return {
+    acao,
+    iniciarAcao,
+    cancelarAcao: () => setAcao(null),
+    enviarConferencia,
+    confirmarConferencia,
+    confirmarInconsistencia,
     carregando: documentos.carregando,
     erro: documentos.erro,
     recarregar: documentos.recarregar,

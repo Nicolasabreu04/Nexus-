@@ -29,9 +29,14 @@ export const RESPONSAVEL_SISTEMA = 'Sistema NEXUS NF'
 
 const ROTULO_ORIGEM = { xml: 'XML', pdf: 'PDF' }
 
-function criarEvento(documento, { operacao, ocorridoEm, responsavel, resultado, detalhe }) {
+/**
+ * Cria um evento a partir do estado atual do documento.
+ * `id` opcional: por padrão é determinístico (documento + operação), para que o
+ * histórico inicial possa ser reconstruído sem duplicar eventos.
+ */
+export function criarEvento(documento, { id, operacao, ocorridoEm, responsavel, resultado, detalhe }) {
   return {
-    id: `evt-${documento.id}-${operacao}`,
+    id: id ?? `evt-${documento.id}-${operacao}`,
     ocorridoEm,
     operacao,
     resultado,

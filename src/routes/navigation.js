@@ -8,6 +8,7 @@ import { Building2, FilePlus2, Files, History, LayoutDashboard, Settings, Truck 
  * descricao → subtítulo exibido no topo da página
  * busca     → placeholder do campo de pesquisa do header (ausente = sem pesquisa)
  * etapa     → etapa do cronograma em que a tela será construída
+ * contador  → número exibido ao lado do item (ex.: documentos que exigem ação)
  */
 export const NAV_GRUPOS = [
   {
@@ -34,6 +35,7 @@ export const NAV_GRUPOS = [
         icon: Files,
         descricao: 'Consulte e gerencie os documentos fiscais registrados no sistema.',
         busca: 'Buscar pelo número da NF…',
+        contador: 'documentosEmAberto',
         etapa: 5,
       },
       {

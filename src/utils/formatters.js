@@ -15,11 +15,20 @@ export const formatarNumero = (valor) => numeroFormatter.format(valor)
 /** 12.48 → '+12,5%' */
 export const formatarVariacao = (valor) => `${variacaoFormatter.format(valor)}%`
 
-/** '2026-11-30' ou Date → '30/11/2026' */
-export const formatarData = (valor) => format(paraData(valor), 'dd/MM/yyyy')
+/**
+ * Formato de exibição das datas na interface (preferência do usuário, em Configurações).
+ * Definido pelo PreferenciasProvider. Não afeta a nomenclatura, que usa sempre DD.MM.AAAA.
+ */
+let formatoData = 'dd/MM/yyyy'
+export const definirFormatoData = (formato) => {
+  formatoData = formato
+}
+
+/** '2026-11-30' ou Date → '30/11/2026' (conforme a preferência de formato) */
+export const formatarData = (valor, formato = formatoData) => format(paraData(valor), formato, { locale: ptBR })
 
 /** ISO → '21/11/2026 14:32' */
-export const formatarDataHora = (valor) => format(paraData(valor), 'dd/MM/yyyy HH:mm')
+export const formatarDataHora = (valor) => format(paraData(valor), `${formatoData} HH:mm`, { locale: ptBR })
 
 /** ISO → 'há 2 horas' */
 export const formatarTempoRelativo = (valor) =>

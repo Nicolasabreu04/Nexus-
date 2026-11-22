@@ -6,8 +6,10 @@ import { Button } from '../components/ui/Button.jsx'
 import { Card } from '../components/ui/Card.jsx'
 import { EmptyState } from '../components/ui/EmptyState.jsx'
 import { Select } from '../components/ui/Select.jsx'
+import { ConferenciaDocumento } from '../features/documentos/ConferenciaDocumento.jsx'
 import { DocumentoDetalhes } from '../features/documentos/DocumentoDetalhes.jsx'
 import { FiltrosDocumentos } from '../features/documentos/FiltrosDocumentos.jsx'
+import { InconsistenciaDocumento } from '../features/documentos/InconsistenciaDocumento.jsx'
 import { ORDENACOES } from '../features/documentos/filtrosDocumentos.js'
 import { TabelaDocumentos, TabelaDocumentosSkeleton } from '../features/documentos/TabelaDocumentos.jsx'
 import { useDocumentos } from '../features/documentos/useDocumentos.js'
@@ -118,6 +120,8 @@ export default function Documentos() {
               cadastroFornecedor={lista.cadastroFornecedor}
               onAbrir={lista.abrirDocumento}
               onCopiar={copiar}
+              onAcao={lista.iniciarAcao}
+              onEnviarConferencia={lista.enviarConferencia}
             />
             <Paginacao
               pagina={paginaAtual.pagina}
@@ -139,8 +143,22 @@ export default function Documentos() {
         aba={lista.abaAberta}
         onAba={lista.trocarAba}
         onFechar={lista.fecharDocumento}
+        onAcao={lista.iniciarAcao}
+        onEnviarConferencia={lista.enviarConferencia}
         filial={documentoAberto && lista.cadastroFilial(documentoAberto.filial)}
         fornecedor={documentoAberto && lista.cadastroFornecedor(documentoAberto.fornecedor)}
+      />
+
+      <ConferenciaDocumento
+        documento={lista.acao?.tipo === 'conferir' ? lista.acao.documento : null}
+        filiais={lista.opcoes.filiais}
+        onConfirmar={lista.confirmarConferencia}
+        onFechar={lista.cancelarAcao}
+      />
+      <InconsistenciaDocumento
+        documento={lista.acao?.tipo === 'inconsistencia' ? lista.acao.documento : null}
+        onConfirmar={lista.confirmarInconsistencia}
+        onFechar={lista.cancelarAcao}
       />
     </>
   )

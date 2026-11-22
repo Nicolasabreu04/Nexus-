@@ -12,11 +12,13 @@ import { listarDocumentos, registrarDocumento } from '../../services/documentosS
 import { listarFiliais } from '../../services/filiaisService.js'
 import { listarFornecedores } from '../../services/fornecedoresService.js'
 import { lerDocumentoFiscal } from '../../services/leituraDocumentoService.js'
+import { obterModeloNomenclatura } from '../../services/nomenclaturaService.js'
 import { brParaIso } from '../../utils/datas.js'
 import { decomporChaveAcesso } from '../../utils/leitura/chaveAcesso.js'
 import { sugerirPeloHistorico } from '../../utils/leitura/historico.js'
 import { normalizarCnpj, somenteDigitos } from '../../utils/masks.js'
 import {
+  juntarSegmentos,
   montarPastaDestino,
   montarSegmentosNomenclatura,
   normalizarSegmento,
@@ -87,9 +89,11 @@ function verificarDivergencias(chaveAcesso, valores) {
  */
 export function useNovaNota() {
   const { usuario } = useAuth()
-  const filiais = useServico(listarFiliais)
-  const fornecedores = useServico(listarFornecedores)
-  const documentos = useServico(listarDocumentos)
+  const filiais = useServico(listarFiliais, { recarregarQuando: ['filiais'] })
+  const fornecedores = useServico(listarFornecedores, { recarregarQuando: ['fornecedores'] })
+  const documentos = useServico(listarDocumentos, { recarregarQuando: ['documentos'] })
+  /** Layout de renomeação vigente (Configurações). */
+  const layout = useServico(obterModeloNomenclatura, { recarregarQuando: ['nomenclatura'] })
 
   const [etapa, setEtapa] = useState('upload')
   const [arquivo, setArquivo] = useState(null)
@@ -117,9 +121,10 @@ export function useNovaNota() {
   )
   const dados = paraDadosDaNota(valores, nomePadronizado)
   const extensao = arquivo ? extensaoDoArquivo(arquivo.name) : 'pdf'
-  const segmentos = montarSegmentosNomenclatura(dados)
+  const modeloNomenclatura = layout.dados ?? undefined
+  const segmentos = montarSegmentosNomenclatura(dados, modeloNomenclatura)
   const nomenclaturaCompleta = segmentos.every((segmento) => segmento.valor)
-  const nomeFinal = nomenclaturaCompleta ? `${segmentos.map((s) => s.valor).join('-')}.${extensao}` : null
+  const nomeFinal = nomenclaturaCompleta ? juntarSegmentos(segmentos, extensao, modeloNomenclatura) : null
   const pastaDestino = montarPastaDestino(dados)
 
   // --- Origem de cada campo: só vale enquanto o usuário não alterar o valor ------
@@ -316,9 +321,10 @@ export function useNovaNota() {
       extensao,
       nomeFinal,
       pastaDestino,
+      separador: modeloNomenclatura?.separador ?? '-',
       nomePadronizado,
       fornecedorCadastrado,
-      valido: form.formState.isValid && nomenclaturaCompleta,
+      valido: form.formState.isValid && nomenclaturaCompleta && Boolean(layout.dados),
     },
     documentoRegistrado,
     processando,

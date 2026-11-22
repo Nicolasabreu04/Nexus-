@@ -19,12 +19,13 @@ const ITENS_POR_PAGINA = 10
  * @param {(dados) => Promise<object>} config.criar
  * @param {(id, dados) => Promise<object>} config.atualizar
  * @param {(id, ativo: boolean) => Promise<void>} config.alterarStatus
+ * @param {string[]} config.colecoes          Coleções que, ao mudar, recarregam a lista.
  * @param {string} config.campoAtivo           'ativa' (filial) ou 'ativo' (fornecedor)
  * @param {(item) => string[]} config.textosBusca  Textos pesquisáveis de cada item.
  * @param {(item) => string} config.descrever      Nome curto para mensagens (ex.: "a filial SSA").
  */
-export function useCadastro({ listar, criar, atualizar, alterarStatus, campoAtivo, textosBusca, descrever }) {
-  const lista = useServico(listar)
+export function useCadastro({ listar, colecoes, criar, atualizar, alterarStatus, campoAtivo, textosBusca, descrever }) {
+  const lista = useServico(listar, { recarregarQuando: colecoes })
   const { filtros, ativos, params, definir, limpar } = useFiltrosUrl(FILTROS_CADASTRO)
 
   /** Formulário: null = fechado; { item: null } = criação; { item } = edição. */

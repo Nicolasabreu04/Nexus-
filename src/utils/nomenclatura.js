@@ -1,5 +1,11 @@
+import { format, parseISO } from 'date-fns'
+import { FORMATOS_VENCIMENTO, MODELO_NOMENCLATURA_PADRAO, SEGMENTOS_NOMENCLATURA } from '../models/nomenclatura.js'
+
 /**
- * Regra oficial de nomenclatura do NEXUS NF.
+ * Regra de nomenclatura do NEXUS NF.
+ *
+ * O layout (ordem das partes, separador, prefixo da NF e formato da data) vem do
+ * modelo configurado em Configurações. Padrão:
  *
  *   {FILIAL}-NF{NUMERO}-{FORNECEDOR}-{AREA}-{TIPO}{NUMERO}-{PAGAMENTO}-{DD.MM.AAAA}.{ext}
  *   Ex.: SSA-NF123456-FRAPORT-OPE-OC987654-BB-30.11.2026.pdf
@@ -8,10 +14,10 @@
  * e reproduzidas no backend (Python) com o mesmo comportamento.
  */
 
-/** '2026-11-30' → '30.11.2026' */
-export function formatarDataNomenclatura(dataIso) {
-  const [ano, mes, dia] = dataIso.split('-')
-  return `${dia}.${mes}.${ano}`
+/** '2026-11-30' → '30.11.2026' (ou no formato do modelo, ex.: 'AAAAMMDD' → '20261130') */
+export function formatarDataNomenclatura(dataIso, formato = MODELO_NOMENCLATURA_PADRAO.formatoVencimento) {
+  const padrao = FORMATOS_VENCIMENTO.find((f) => f.valor === formato)?.padrao ?? 'dd.MM.yyyy'
+  return format(parseISO(dataIso), padrao)
 }
 
 /**
@@ -44,43 +50,67 @@ export function padronizarFornecedor(nomeDigitado, fornecedoresCadastrados = [])
   return { nomePadronizado: cadastro?.nomePadronizado ?? normalizado, cadastro }
 }
 
-/**
- * Quebra a nomenclatura em segmentos, indicando quais já estão preenchidos.
- * Usada pela prévia em tempo real: segmentos vazios exibem o `modelo`.
- *
- * @param {{ filial?, numeroNf?, fornecedor?, departamento?, tipoReferencia?,
- *           numeroReferencia?, pagamento?, vencimento? }} dados  vencimento em 'AAAA-MM-DD' (ou null)
- * @returns {{ chave: string, rotulo: string, valor: string|null, modelo: string }[]}
- */
-export function montarSegmentosNomenclatura(dados) {
-  const tipo = dados.tipoReferencia || 'OC'
-  return [
-    { chave: 'filial', rotulo: 'Filial', valor: dados.filial || null, modelo: 'FILIAL' },
-    { chave: 'numeroNf', rotulo: 'Número da NF', valor: dados.numeroNf ? `NF${dados.numeroNf}` : null, modelo: 'NF000000' },
-    { chave: 'fornecedor', rotulo: 'Fornecedor', valor: dados.fornecedor || null, modelo: 'FORNECEDOR' },
-    { chave: 'departamento', rotulo: 'Departamento', valor: dados.departamento || null, modelo: 'AREA' },
-    {
-      chave: 'referencia',
-      rotulo: 'Referência',
-      valor: dados.tipoReferencia && dados.numeroReferencia ? `${dados.tipoReferencia}${dados.numeroReferencia}` : null,
-      modelo: `${tipo}000000`,
-    },
-    { chave: 'pagamento', rotulo: 'Pagamento', valor: dados.pagamento || null, modelo: 'PG' },
-    {
-      chave: 'vencimento',
-      rotulo: 'Vencimento',
-      valor: dados.vencimento ? formatarDataNomenclatura(dados.vencimento) : null,
-      modelo: 'DD.MM.AAAA',
-    },
-  ]
+/** Valor e "molde" (exibido enquanto vazio) de cada parte, conforme o modelo. */
+function construirSegmento(chave, dados, modelo) {
+  switch (chave) {
+    case 'filial':
+      return { valor: dados.filial || null, molde: 'FILIAL' }
+    case 'numeroNf':
+      return { valor: dados.numeroNf ? `${modelo.prefixoNf}${dados.numeroNf}` : null, molde: `${modelo.prefixoNf}000000` }
+    case 'fornecedor':
+      return { valor: dados.fornecedor || null, molde: 'FORNECEDOR' }
+    case 'departamento':
+      return { valor: dados.departamento || null, molde: 'AREA' }
+    case 'referencia':
+      return {
+        valor: dados.tipoReferencia && dados.numeroReferencia ? `${dados.tipoReferencia}${dados.numeroReferencia}` : null,
+        molde: `${dados.tipoReferencia || 'OC'}000000`,
+      }
+    case 'pagamento':
+      return { valor: dados.pagamento || null, molde: 'PG' }
+    case 'vencimento':
+      return {
+        valor: dados.vencimento ? formatarDataNomenclatura(dados.vencimento, modelo.formatoVencimento) : null,
+        molde: modelo.formatoVencimento,
+      }
+    default:
+      return { valor: null, molde: chave }
+  }
 }
 
-/** Monta o nome final a partir de dados completos (todos os segmentos preenchidos). */
-export function gerarNomenclatura({ extensao, ...dados }) {
-  const nome = montarSegmentosNomenclatura(dados)
-    .map((segmento) => segmento.valor)
-    .join('-')
-  return `${nome}.${extensao}`
+/**
+ * Quebra a nomenclatura em partes, na ordem do modelo, indicando quais já estão preenchidas.
+ * Usada pela prévia em tempo real: partes vazias exibem o `modelo` (molde).
+ *
+ * @param {object} dados   filial, numeroNf, fornecedor, departamento, tipoReferencia,
+ *                         numeroReferencia, pagamento, vencimento ('AAAA-MM-DD' ou null)
+ * @param {object} modelo  Layout configurado (padrão: MODELO_NOMENCLATURA_PADRAO)
+ * @returns {{ chave: string, rotulo: string, valor: string|null, modelo: string }[]}
+ */
+export function montarSegmentosNomenclatura(dados, modelo = MODELO_NOMENCLATURA_PADRAO) {
+  return modelo.segmentos.map((chave) => {
+    const { valor, molde } = construirSegmento(chave, dados, modelo)
+    return { chave, rotulo: SEGMENTOS_NOMENCLATURA[chave]?.rotulo ?? chave, valor, modelo: molde }
+  })
+}
+
+/** Junta as partes com o separador do modelo e acrescenta a extensão. */
+export const juntarSegmentos = (segmentos, extensao, modelo = MODELO_NOMENCLATURA_PADRAO) =>
+  `${segmentos.map((s) => s.valor ?? s.modelo).join(modelo.separador)}.${extensao}`
+
+/** Monta o nome final a partir de dados completos (todas as partes preenchidas). */
+export function gerarNomenclatura({ extensao, ...dados }, modelo = MODELO_NOMENCLATURA_PADRAO) {
+  return juntarSegmentos(montarSegmentosNomenclatura(dados, modelo), extensao, modelo)
+}
+
+/** Padrão legível do layout: '{FILIAL}-{PREFIXO}{NÚMERO}-…-{DATA}.ext' com os valores do modelo. */
+export function descreverLayout(modelo = MODELO_NOMENCLATURA_PADRAO) {
+  const partes = modelo.segmentos.map((chave) => {
+    if (chave === 'numeroNf') return `${modelo.prefixoNf}{NÚMERO}`
+    if (chave === 'vencimento') return modelo.formatoVencimento
+    return SEGMENTOS_NOMENCLATURA[chave].formato
+  })
+  return `${partes.join(modelo.separador)}.ext`
 }
 
 /** Pasta prevista para o documento: /DOCUMENTOS/{AREA}/{FILIAL}/ */

@@ -1,5 +1,5 @@
 import { USUARIO_DEMO } from '../mocks/usuario.js'
-import { eventosDoDocumento } from '../models/eventos.js'
+import { criarEvento, eventosDoDocumento } from '../models/eventos.js'
 import { lerHistoricoDb } from './api/colecoes.js'
 import { salvarColecao, simularLatencia } from './api/mockDb.js'
 
@@ -23,6 +23,22 @@ export async function listarEventosDoDocumento(documentoId) {
   return lerHistoricoDb()
     .filter((evento) => evento.documentoId === documentoId)
     .sort((a, b) => a.ocorridoEm.localeCompare(b.ocorridoEm))
+}
+
+/**
+ * Grava uma operação feita sobre um documento já existente (conferência, correção…).
+ * Uso interno da camada de serviços. Cada chamada gera um evento novo (id único).
+ *
+ * @param {object} documento  Estado do documento APÓS a operação.
+ * @param {{ operacao, resultado, detalhe, responsavel }} dados
+ */
+export function gravarEvento(documento, dados) {
+  const evento = criarEvento(documento, {
+    ...dados,
+    id: `evt-${documento.id}-${dados.operacao}-${Date.now().toString(36)}`,
+    ocorridoEm: new Date().toISOString(),
+  })
+  salvarColecao('historico', [evento, ...lerHistoricoDb()])
 }
 
 /**

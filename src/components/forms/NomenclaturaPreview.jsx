@@ -11,9 +11,10 @@ import { Card } from '../ui/Card.jsx'
  * Segmentos ainda não preenchidos aparecem em cinza com o modelo (ex.: NF000000).
  *
  * @param {{ chave, rotulo, valor, modelo }[]} segmentos  Saída de montarSegmentosNomenclatura()
+ * @param {string} separador  Separador do layout de renomeação vigente.
  * @param {boolean} valido  Formulário inteiro válido (não só a nomenclatura).
  */
-export function NomenclaturaPreview({ segmentos, extensao, pastaDestino, nomeFinal, valido }) {
+export function NomenclaturaPreview({ segmentos, separador = '-', extensao, pastaDestino, nomeFinal, valido }) {
   const { copiado, copiar } = useCopiar()
   const preenchidos = segmentos.filter((s) => s.valor).length
 
@@ -34,7 +35,7 @@ export function NomenclaturaPreview({ segmentos, extensao, pastaDestino, nomeFin
           <p className="break-all font-mono text-[13px] leading-relaxed" aria-label={nomeFinal ?? 'Nomenclatura incompleta'}>
             {segmentos.map((segmento, indice) => (
               <Fragment key={segmento.chave}>
-                {indice > 0 && <span className="text-fg-subtle">-</span>}
+                {indice > 0 && <span className="text-fg-subtle">{separador}</span>}
                 <span
                   className={cn(
                     'transition-colors duration-200',

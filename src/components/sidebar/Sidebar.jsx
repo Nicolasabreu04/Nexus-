@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { X } from 'lucide-react'
+import { useServico } from '../../hooks/useServico.js'
 import { useSidebar } from '../../hooks/useSidebar.js'
+import { contarDocumentosEmAberto } from '../../services/documentosService.js'
 import { NAV_GRUPOS } from '../../routes/navigation.js'
 import { cn } from '../../utils/cn.js'
 import { Logo } from '../brand/Logo.jsx'
@@ -9,6 +11,9 @@ import { SidebarItem } from './SidebarItem.jsx'
 import { UserCard } from './UserCard.jsx'
 
 function SidebarContent({ collapsed, onNavigate, onClose, onLogout }) {
+  const emAberto = useServico(contarDocumentosEmAberto, { recarregarQuando: ['documentos'] })
+  const contadores = { documentosEmAberto: emAberto.dados }
+
   return (
     <>
       <div className={cn('flex h-14 shrink-0 items-center border-b border-line px-4', collapsed && 'justify-center px-0')}>
@@ -33,7 +38,12 @@ function SidebarContent({ collapsed, onNavigate, onClose, onLogout }) {
             <ul className="space-y-0.5">
               {grupo.itens.map((item) => (
                 <li key={item.to}>
-                  <SidebarItem item={item} collapsed={collapsed} onNavigate={onNavigate} />
+                  <SidebarItem
+                    item={item}
+                    collapsed={collapsed}
+                    onNavigate={onNavigate}
+                    contador={item.contador ? contadores[item.contador] : null}
+                  />
                 </li>
               ))}
             </ul>

@@ -130,12 +130,12 @@ export function EtapaRevisao({ nota }) {
               {texto}
             </p>
           ))}
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-md border border-line bg-surface px-3.5 py-3 text-[13px] font-medium text-fg has-[:checked]:border-primary/40 has-[:checked]:bg-primary-soft/40">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-md border border-line bg-surface px-3.5 py-3 text-[13px] font-medium text-fg has-checked:border-primary/40 has-checked:bg-primary-soft/40">
             <input
               type="checkbox"
               checked={conferido}
               onChange={(event) => nota.setConferido(event.target.checked)}
-              className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]"
+              className="mt-0.5 size-4 shrink-0 accent-primary"
             />
             Conferi os dados preenchidos automaticamente com o documento original.
           </label>

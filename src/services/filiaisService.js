@@ -1,8 +1,7 @@
-import { FILIAIS_DEMO } from '../mocks/filiais.js'
 import { normalizarCnpj } from '../utils/masks.js'
-import { lerDocumentosDb } from './api/colecoes.js'
+import { lerDocumentosDb, lerFiliaisDb } from './api/colecoes.js'
 import { ErroDeNegocio } from './api/erros.js'
-import { lerColecao, salvarColecao, simularLatencia } from './api/mockDb.js'
+import { salvarColecao, simularLatencia } from './api/mockDb.js'
 import { calcularUso, detalharUso } from './api/uso.js'
 
 /**
@@ -13,7 +12,7 @@ import { calcularUso, detalharUso } from './api/uso.js'
  * continuam apontando para uma filial existente (integridade referencial).
  */
 
-const lerFiliais = () => lerColecao('filiais', () => FILIAIS_DEMO)
+const lerFiliais = lerFiliaisDb
 const comUso = (filial, documentos) => ({ ...filial, ...calcularUso(documentos, 'filial', filial.sigla) })
 
 function normalizar(dados) {

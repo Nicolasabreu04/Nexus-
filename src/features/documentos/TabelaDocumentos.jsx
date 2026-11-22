@@ -1,4 +1,4 @@
-import { Copy, Eye, FileSearch, MoreHorizontal } from 'lucide-react'
+import { ClipboardCheck, Copy, Eye, FileSearch, MoreHorizontal, Send } from 'lucide-react'
 import { DepartamentoTag } from '../../components/documentos/DepartamentoTag.jsx'
 import { StatusBadge } from '../../components/documentos/StatusBadge.jsx'
 import { Button } from '../../components/ui/Button.jsx'
@@ -28,7 +28,9 @@ function CelulaVencimento({ documento }) {
   )
 }
 
-function AcoesDocumento({ documento, onAbrir, onCopiar }) {
+function AcoesDocumento({ documento, onAbrir, onCopiar, onAcao, onEnviarConferencia }) {
+  const emAberto = documento.status !== 'processado'
+
   return (
     <DropdownMenu
       flutuante
@@ -45,10 +47,22 @@ function AcoesDocumento({ documento, onAbrir, onCopiar }) {
       <DropdownItem icon={Copy} onSelect={() => onCopiar(documento.nomeFinal)} disabled={!documento.nomeFinal}>
         {documento.nomeFinal ? 'Copiar nome' : 'Nome ainda não gerado'}
       </DropdownItem>
-      <DropdownSeparator />
       <DropdownItem icon={FileSearch} onSelect={() => onAbrir(documento.id, 'informacoes')}>
         Consultar informações
       </DropdownItem>
+      {emAberto && (
+        <>
+          <DropdownSeparator />
+          {documento.status === 'pendente' && (
+            <DropdownItem icon={Send} onSelect={() => onEnviarConferencia(documento)}>
+              Enviar para conferência
+            </DropdownItem>
+          )}
+          <DropdownItem icon={ClipboardCheck} onSelect={() => onAcao('conferir', documento)}>
+            {documento.status === 'inconsistente' ? 'Corrigir e classificar' : 'Conferir e classificar'}
+          </DropdownItem>
+        </>
+      )}
     </DropdownMenu>
   )
 }
@@ -73,7 +87,7 @@ export function TabelaDocumentosSkeleton({ linhas = 8 }) {
 }
 
 /** Tabela de documentos fiscais. */
-export function TabelaDocumentos({ documentos, cadastroFornecedor, onAbrir, onCopiar }) {
+export function TabelaDocumentos({ documentos, cadastroFornecedor, onAbrir, onCopiar, onAcao, onEnviarConferencia }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[1040px] text-[13px]">
@@ -142,7 +156,13 @@ export function TabelaDocumentos({ documentos, cadastroFornecedor, onAbrir, onCo
                 <StatusBadge status={documento.status} />
               </td>
               <td className="py-3 pr-5 text-right">
-                <AcoesDocumento documento={documento} onAbrir={onAbrir} onCopiar={onCopiar} />
+                <AcoesDocumento
+                  documento={documento}
+                  onAbrir={onAbrir}
+                  onCopiar={onCopiar}
+                  onAcao={onAcao}
+                  onEnviarConferencia={onEnviarConferencia}
+                />
               </td>
             </tr>
           ))}
