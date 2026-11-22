@@ -2,6 +2,7 @@ import { LogOut, Monitor, Moon, Settings, Sun } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useTheme } from '../../hooks/useTheme.js'
+import { iniciais } from '../../utils/iniciais.js'
 import { Avatar } from '../ui/Avatar.jsx'
 import { DropdownItem, DropdownMenu, DropdownSeparator } from '../ui/DropdownMenu.jsx'
 import { SegmentedControl } from '../ui/SegmentedControl.jsx'
@@ -24,7 +25,7 @@ export function UserMenu({ onLogout }) {
       trigger={(props) => (
         <button
           type="button"
-          aria-label="Menu do usuário"
+          aria-label={`${iniciais(usuario.nome)}: menu do usuário`}
           className="rounded-full transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           {...props}
         >

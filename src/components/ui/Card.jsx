@@ -14,7 +14,7 @@ export function CardHeader({ className, ...props }) {
 }
 
 export function CardTitle({ className, ...props }) {
-  return <h3 className={cn('text-sm font-semibold text-fg', className)} {...props} />
+  return <h2 className={cn('text-sm font-semibold text-fg', className)} {...props} />
 }
 
 export function CardDescription({ className, ...props }) {

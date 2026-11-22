@@ -25,12 +25,12 @@ export function AtividadesRecentes({ documentos }) {
         </Link>
       </CardHeader>
 
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[640px] text-[13px]">
           <thead>
             <tr className="border-b border-line bg-surface-muted/50 text-left text-xs text-fg-muted">
               {COLUNAS.map((coluna) => (
-                <th key={coluna} scope="col" className="px-5 py-2.5 font-medium">
+                <th key={coluna} scope="col" className="whitespace-nowrap px-5 py-2.5 font-medium">
                   {coluna}
                 </th>
               ))}

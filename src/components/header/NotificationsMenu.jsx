@@ -20,6 +20,7 @@ const TIPOS = {
 export function NotificationsMenu() {
   const { itens, carregando, naoLidas, marcarComoLida, marcarTodasComoLidas } = useNotificacoes()
   const navigate = useNavigate()
+  const contadorVisivel = naoLidas > 9 ? '9+' : String(naoLidas)
 
   return (
     <DropdownMenu
@@ -28,14 +29,14 @@ export function NotificationsMenu() {
         <Button
           variant="ghost"
           size="icon"
-          aria-label={naoLidas ? `Notificações (${naoLidas} não lidas)` : 'Notificações'}
+          aria-label={naoLidas ? `Notificações ${contadorVisivel} não lidas` : 'Notificações'}
           className="relative"
           {...props}
         >
           <Bell />
           {naoLidas > 0 && (
-            <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-semibold leading-4 text-white ring-2 ring-surface">
-              {naoLidas > 9 ? '9+' : naoLidas}
+            <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[9px] font-semibold leading-none text-white ring-2 ring-surface">
+              {contadorVisivel}
             </span>
           )}
         </Button>

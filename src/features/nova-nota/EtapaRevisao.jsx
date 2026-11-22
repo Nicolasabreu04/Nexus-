@@ -22,7 +22,7 @@ function Item({ rotulo, children, destaque = false }) {
 function Grupo({ titulo, children }) {
   return (
     <div className="px-5 py-4">
-      <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">{titulo}</h4>
+      <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">{titulo}</h3>
       <dl className="grid gap-x-6 gap-y-3.5 sm:grid-cols-2 lg:grid-cols-3">{children}</dl>
     </div>
   )

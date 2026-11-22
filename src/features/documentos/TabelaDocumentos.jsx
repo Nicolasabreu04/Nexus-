@@ -86,88 +86,128 @@ export function TabelaDocumentosSkeleton({ linhas = 8 }) {
   )
 }
 
-/** Tabela de documentos fiscais. */
-export function TabelaDocumentos({ documentos, cadastroFornecedor, onAbrir, onCopiar, onAcao, onEnviarConferencia }) {
+/** Nome do arquivo (ou original, enquanto não renomeado) como botão que abre os detalhes. */
+function NomeDocumento({ documento, onAbrir }) {
+  const nome = documento.nomeFinal ?? documento.arquivoOriginal?.nome
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[1040px] text-[13px]">
-        <thead>
-          <tr className="border-b border-line bg-surface-muted/50 text-left text-xs text-fg-muted">
-            {COLUNAS.map((coluna) => (
-              <th key={coluna} scope="col" className="px-4 py-2.5 font-medium first:pl-5">
-                {coluna}
-              </th>
-            ))}
-            <th scope="col" className="w-14 py-2.5 pr-5">
-              <span className="sr-only">Ações</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {documentos.map((documento) => (
-            <tr key={documento.id} className="border-b border-line transition-colors last:border-0 hover:bg-surface-muted/50">
-              <td className="w-[34%] max-w-0 py-3 pl-5 pr-4">
-                <button
-                  type="button"
-                  onClick={() => onAbrir(documento.id, 'detalhes')}
-                  className="block max-w-full rounded text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/25"
-                  title={documento.nomeFinal ?? documento.arquivoOriginal?.nome}
-                >
-                  <span
-                    className={cn(
-                      'block truncate font-mono text-[12.5px] font-medium hover:underline',
-                      documento.nomeFinal ? 'text-fg' : 'text-fg-muted',
-                    )}
-                  >
-                    {documento.nomeFinal ?? documento.arquivoOriginal?.nome}
-                  </span>
-                </button>
-                <p className="mt-0.5 truncate text-xs text-fg-muted">
-                  NF <span className="font-mono tabular-nums">{documento.numeroNf}</span> · Recebido em{' '}
-                  {formatarData(documento.recebidoEm)}
-                  {!documento.nomeFinal && <span className="text-warning-fg"> · Nomenclatura pendente</span>}
-                </p>
-              </td>
-              <td className="px-4 py-3">
-                <span className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs font-medium text-fg">
-                  {documento.filial}
-                </span>
-              </td>
-              <td className="px-4 py-3">
-                <p className="font-medium text-fg">{cadastroFornecedor(documento.fornecedor)?.nome ?? documento.fornecedor}</p>
-              </td>
-              <td className="px-4 py-3">
-                <DepartamentoTag sigla={documento.departamento} />
-              </td>
-              <td className="whitespace-nowrap px-4 py-3">
-                {documento.numeroReferencia ? (
-                  <span className="font-mono text-[12.5px] tabular-nums text-fg">
-                    {documento.tipoReferencia}
-                    {documento.numeroReferencia}
-                  </span>
-                ) : (
-                  <span className="text-xs font-medium text-danger-fg">Não informada</span>
-                )}
-              </td>
-              <td className="px-4 py-3">
-                <CelulaVencimento documento={documento} />
-              </td>
-              <td className="px-4 py-3">
+    <button
+      type="button"
+      onClick={() => onAbrir(documento.id, 'detalhes')}
+      className="block max-w-full rounded text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/25"
+      title={nome}
+    >
+      <span
+        className={cn(
+          'block truncate font-mono text-[12.5px] font-medium hover:underline',
+          documento.nomeFinal ? 'text-fg' : 'text-fg-muted',
+        )}
+      >
+        {nome}
+      </span>
+    </button>
+  )
+}
+
+/**
+ * Lista de documentos fiscais.
+ * - Celular: cartões, com status e ações sempre visíveis.
+ * - Tablet/desktop: tabela; a coluna de ações fica fixa à direita mesmo com rolagem horizontal.
+ */
+export function TabelaDocumentos({ documentos, cadastroFornecedor, onAbrir, onCopiar, onAcao, onEnviarConferencia }) {
+  const nomeFornecedor = (documento) => cadastroFornecedor(documento.fornecedor)?.nome ?? documento.fornecedor
+  const acoes = (documento) => (
+    <AcoesDocumento
+      documento={documento}
+      onAbrir={onAbrir}
+      onCopiar={onCopiar}
+      onAcao={onAcao}
+      onEnviarConferencia={onEnviarConferencia}
+    />
+  )
+
+  return (
+    <>
+      <ul className="divide-y divide-line md:hidden">
+        {documentos.map((documento) => (
+          <li key={documento.id} className="flex items-start gap-2 px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <NomeDocumento documento={documento} onAbrir={onAbrir} />
+              <p className="mt-0.5 truncate text-xs text-fg-muted">
+                NF <span className="font-mono">{documento.numeroNf}</span> · {documento.filial} · {nomeFornecedor(documento)}
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <StatusBadge status={documento.status} />
-              </td>
-              <td className="py-3 pr-5 text-right">
-                <AcoesDocumento
-                  documento={documento}
-                  onAbrir={onAbrir}
-                  onCopiar={onCopiar}
-                  onAcao={onAcao}
-                  onEnviarConferencia={onEnviarConferencia}
-                />
-              </td>
+                <DepartamentoTag sigla={documento.departamento} />
+                {documento.vencimento && (
+                  <span className="text-xs text-fg-muted">Vence {formatarData(documento.vencimento)}</span>
+                )}
+              </div>
+            </div>
+            {acoes(documento)}
+          </li>
+        ))}
+      </ul>
+
+      <div className="relative hidden overflow-x-auto md:block">
+        <table className="w-full min-w-[900px] text-[13px]">
+          <thead>
+            <tr className="border-b border-line bg-surface-muted/50 text-left text-xs text-fg-muted">
+              {COLUNAS.map((coluna) => (
+                <th key={coluna} scope="col" className="whitespace-nowrap px-3 py-2.5 font-medium first:pl-5">
+                  {coluna}
+                </th>
+              ))}
+              <th scope="col" className="sticky right-0 w-14 bg-[color-mix(in_oklab,var(--surface-muted)_50%,var(--surface))] py-2.5 pr-5">
+                <span className="sr-only">Ações</span>
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {documentos.map((documento) => (
+              <tr key={documento.id} className="border-b border-line transition-colors last:border-0 hover:bg-surface-muted/50">
+                <td className="w-[32%] max-w-0 py-3 pl-5 pr-3">
+                  <NomeDocumento documento={documento} onAbrir={onAbrir} />
+                  <p className="mt-0.5 truncate text-xs text-fg-muted">
+                    NF <span className="font-mono tabular-nums">{documento.numeroNf}</span> · Recebido em{' '}
+                    {formatarData(documento.recebidoEm)}
+                    {!documento.nomeFinal && <span className="text-warning-fg"> · Nomenclatura pendente</span>}
+                  </p>
+                </td>
+                <td className="px-3 py-3">
+                  <span className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs font-medium text-fg">
+                    {documento.filial}
+                  </span>
+                </td>
+                <td className="max-w-[10rem] px-3 py-3">
+                  <p className="truncate font-medium text-fg" title={nomeFornecedor(documento)}>
+                    {nomeFornecedor(documento)}
+                  </p>
+                </td>
+                <td className="px-3 py-3">
+                  <DepartamentoTag sigla={documento.departamento} />
+                </td>
+                <td className="whitespace-nowrap px-3 py-3">
+                  {documento.numeroReferencia ? (
+                    <span className="font-mono text-[12.5px] tabular-nums text-fg">
+                      {documento.tipoReferencia}
+                      {documento.numeroReferencia}
+                    </span>
+                  ) : (
+                    <span className="text-xs font-medium text-danger-fg">Não informada</span>
+                  )}
+                </td>
+                <td className="px-3 py-3">
+                  <CelulaVencimento documento={documento} />
+                </td>
+                <td className="px-3 py-3">
+                  <StatusBadge status={documento.status} />
+                </td>
+                <td className="sticky right-0 bg-surface py-3 pr-5 pl-2 text-right">{acoes(documento)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   )
 }

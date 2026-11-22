@@ -41,7 +41,7 @@ function SecaoPendencia({ secao, resumo }) {
         <span className={cn('grid size-6 place-items-center rounded-md', secao.tom)}>
           <Icon className="size-3.5" aria-hidden="true" />
         </span>
-        <h4 className="flex-1 text-[13px] font-semibold text-fg">{secao.titulo}</h4>
+        <h3 className="flex-1 text-[13px] font-semibold text-fg">{secao.titulo}</h3>
         <span className="text-[13px] font-semibold tabular-nums text-fg">{resumo.total}</span>
       </div>
 

@@ -44,7 +44,7 @@ export function LayoutRenomeacao() {
           : 'Padrão original do projeto.'}
       </p>
 
-      <div className="overflow-x-auto rounded-lg border border-line">
+      <div className="relative overflow-x-auto rounded-lg border border-line" tabIndex={0} role="region" aria-label="Partes do nome do arquivo">
         <table className="w-full min-w-[520px] text-[13px]">
           <thead>
             <tr className="border-b border-line bg-surface-muted/50 text-left text-xs text-fg-muted">

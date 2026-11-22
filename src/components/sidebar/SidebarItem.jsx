@@ -9,7 +9,7 @@ import { Tooltip } from '../ui/Tooltip.jsx'
 export function SidebarItem({ item, collapsed, onNavigate, contador = null }) {
   const Icon = item.icon
   const temContador = contador > 0
-  const rotulo = temContador ? `${item.label} (${contador} exigem ação)` : item.label
+  const rotulo = temContador ? `${item.label} ${contador} exigem ação` : item.label
 
   return (
     <Tooltip content={rotulo} disabled={!collapsed}>
@@ -17,7 +17,7 @@ export function SidebarItem({ item, collapsed, onNavigate, contador = null }) {
         to={item.to}
         end={item.end}
         onClick={onNavigate}
-        aria-label={collapsed || temContador ? rotulo : undefined}
+        aria-label={collapsed ? rotulo : undefined}
         className={({ isActive }) =>
           cn(
             'group relative flex h-9 items-center gap-3 rounded-md px-2.5 text-[13px] font-medium',
@@ -45,11 +45,9 @@ export function SidebarItem({ item, collapsed, onNavigate, contador = null }) {
               (collapsed ? (
                 <span className="absolute right-2.5 top-1.5 size-2 rounded-full bg-warning ring-2 ring-surface" aria-hidden="true" />
               ) : (
-                <span
-                  className="ml-auto rounded-full bg-warning-soft px-1.5 text-[11px] font-semibold tabular-nums text-warning-fg ring-1 ring-inset ring-warning/25"
-                  aria-hidden="true"
-                >
+                <span className="ml-auto rounded-full bg-warning-soft px-1.5 text-[11px] font-semibold tabular-nums text-warning-fg ring-1 ring-inset ring-warning/25">
                   {contador}
+                  <span className="sr-only"> exigem ação</span>
                 </span>
               ))}
           </>

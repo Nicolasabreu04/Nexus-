@@ -21,10 +21,10 @@ export function NomenclaturaPreview({ segmentos, separador = '-', extensao, past
   return (
     <Card className="overflow-hidden border-primary/30">
       <div className="flex items-center justify-between gap-3 border-b border-line bg-primary-soft/50 px-5 py-3.5">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-fg">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-fg">
           <FileText className="size-4 text-primary" aria-hidden="true" />
           Prévia da nomenclatura
-        </h3>
+        </h2>
         <Badge tone={valido ? 'success' : 'warning'} dot>
           {valido ? 'Válido' : 'Incompleto'}
         </Badge>

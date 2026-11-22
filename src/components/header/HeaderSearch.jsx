@@ -52,9 +52,9 @@ export function HeaderSearch({ placeholder, className }) {
         onChange={handleChange}
         placeholder={placeholder}
         aria-label={placeholder}
-        className={cn(controlClasses, 'h-8 bg-surface-muted pl-8 pr-14 text-[13px] shadow-none focus:bg-surface')}
+        className={cn(controlClasses, 'h-8 bg-surface-muted pl-8 pr-3 text-[13px] md:pr-14 shadow-none focus:bg-surface')}
       />
-      <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-line bg-surface px-1.5 font-sans text-[10px] font-medium text-fg-subtle">
+      <kbd className="pointer-events-none absolute max-md:hidden right-2 top-1/2 -translate-y-1/2 rounded border border-line bg-surface px-1.5 font-sans text-[10px] font-medium text-fg-subtle">
         Ctrl K
       </kbd>
     </div>

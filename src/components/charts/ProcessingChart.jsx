@@ -36,7 +36,7 @@ function ChartTooltip({ active, payload }) {
 
 function TabelaMensal({ dados }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full text-[13px]">
         <thead>
           <tr className="border-b border-line text-left text-xs text-fg-muted">

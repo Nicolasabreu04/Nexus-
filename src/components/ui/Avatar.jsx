@@ -1,16 +1,9 @@
 import { cn } from '../../utils/cn.js'
+import { iniciais } from '../../utils/iniciais.js'
 
 const sizes = {
   sm: 'size-7 text-[11px]',
   md: 'size-8 text-xs',
-}
-
-function iniciais(nome = '') {
-  const partes = nome.trim().split(/\s+/).filter(Boolean)
-  if (partes.length === 0) return '?'
-  const primeira = partes[0][0]
-  const ultima = partes.length > 1 ? partes.at(-1)[0] : ''
-  return (primeira + ultima).toUpperCase()
 }
 
 /** Avatar com as iniciais do nome (sem foto nesta versão). */

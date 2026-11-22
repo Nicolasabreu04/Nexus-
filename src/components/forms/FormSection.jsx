@@ -13,9 +13,9 @@ export function FormSection({ letra, titulo, descricao, acessorio, children }) {
           {letra}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 id={`secao-${letra}`} className="text-sm font-semibold text-fg">
+          <h2 id={`secao-${letra}`} className="text-sm font-semibold text-fg">
             {titulo}
-          </h3>
+          </h2>
           {descricao && <p className="mt-0.5 text-[13px] text-fg-muted">{descricao}</p>}
         </div>
         {acessorio && <div className="shrink-0">{acessorio}</div>}

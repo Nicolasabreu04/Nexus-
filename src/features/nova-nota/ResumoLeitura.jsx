@@ -34,9 +34,9 @@ export function ResumoLeitura({ leitura, divergencias }) {
           {nadaLido ? <TriangleAlert className="size-4" aria-hidden="true" /> : <ScanText className="size-4" aria-hidden="true" />}
         </span>
         <div className="min-w-0 flex-1 space-y-1">
-          <h3 className="text-sm font-semibold text-fg">
+          <h2 className="text-sm font-semibold text-fg">
             {nadaLido ? 'Não foi possível extrair dados do documento' : `Leitura automática concluída (${descricaoDocumento})`}
-          </h3>
+          </h2>
           <p className="text-[13px] text-fg-muted">
             {nadaLido
               ? 'Preencha os campos manualmente.'
