@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  NF-e DEMONSTRATIVA — SEM VALOR FISCAL.
+  Arquivo criado apenas para testar a leitura automática do NEXUS NF.
+  CNPJ do emitente: 11.222.333/0001-81 (número de teste amplamente usado em exemplos).
+  CNPJ do destinatário: 12.ABC.345/01DE-35 (exemplo oficial de CNPJ alfanumérico da Receita Federal).
+-->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe26261111222333000181550010000045211123456783" versao="4.00">
+      <ide>
+        <cUF>26</cUF>
+        <natOp>VENDA DE MERCADORIA</natOp>
+        <mod>55</mod>
+        <serie>1</serie>
+        <nNF>4521</nNF>
+        <dhEmi>2026-11-20T09:30:00-03:00</dhEmi>
+        <tpNF>1</tpNF>
+      </ide>
+      <emit>
+        <CNPJ>11222333000181</CNPJ>
+        <xNome>PAPELARIA EXEMPLO COMERCIO LTDA (DEMONSTRATIVO)</xNome>
+        <xFant>PAPELARIA</xFant>
+        <enderMit>
+          <xMun>Recife</xMun>
+          <UF>PE</UF>
+        </enderMit>
+      </emit>
+      <dest>
+        <CNPJ>12ABC34501DE35</CNPJ>
+        <xNome>EMPRESA DESTINATARIA (DEMONSTRATIVO)</xNome>
+      </dest>
+      <det nItem="1">
+        <prod>
+          <cProd>001</cProd>
+          <xProd>PAPEL A4 75G - CAIXA COM 10 RESMAS</xProd>
+          <qCom>5.0000</qCom>
+          <vProd>1450.00</vProd>
+        </prod>
+      </det>
+      <total>
+        <ICMSTot>
+          <vNF>1450.00</vNF>
+        </ICMSTot>
+      </total>
+      <cobr>
+        <fat>
+          <nFat>4521</nFat>
+          <vLiq>1450.00</vLiq>
+        </fat>
+        <dup>
+          <nDup>001</nDup>
+          <dVenc>2026-12-15</dVenc>
+          <vDup>1450.00</vDup>
+        </dup>
+      </cobr>
+      <pag>
+        <detPag>
+          <tPag>15</tPag>
+          <vPag>1450.00</vPag>
+        </detPag>
+      </pag>
+      <compra>
+        <xPed>4500123456</xPed>
+      </compra>
+      <infAdic>
+        <infCpl>Documento demonstrativo, sem valor fiscal. Pedido de compra 4500123456.</infCpl>
+      </infAdic>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <chNFe>26261111222333000181550010000045211123456783</chNFe>
+    </infProt>
+  </protNFe>
+</nfeProc>

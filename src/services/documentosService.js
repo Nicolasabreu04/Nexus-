@@ -1,0 +1,60 @@
+import { gerarDocumentosDemo } from '../mocks/documentos.js'
+import { gerarNomenclatura, montarPastaDestino } from '../utils/nomenclatura.js'
+import { ErroDeNegocio } from './api/erros.js'
+import { lerColecao, salvarColecao, simularLatencia } from './api/mockDb.js'
+
+/**
+ * Serviço de documentos fiscais.
+ * Hoje: dados demonstrativos no navegador. Futuro: chamadas à API FastAPI.
+ */
+
+const lerDocumentos = () => lerColecao('documentos', gerarDocumentosDemo)
+
+/** Lista todos os documentos, do mais recente ao mais antigo. Futuro: GET /documentos */
+export async function listarDocumentos() {
+  await simularLatencia()
+  return lerDocumentos()
+}
+
+/**
+ * Registra uma nota classificada. Futuro: POST /documentos (multipart, com o arquivo).
+ *
+ * Nesta versão o arquivo NÃO é armazenado nem movido: apenas seus metadados
+ * (nome, extensão, tamanho). A movimentação para /DOCUMENTOS/{AREA}/{FILIAL}/
+ * será feita pelo backend Python.
+ *
+ * @param {{ dados: object, arquivo: { nome: string, extensao: string, tamanho: number }, responsavel: string }} entrada
+ * `dados.chaveAcesso` (quando lida do documento) e `dados.origemDados` ('xml' | 'pdf' | 'manual')
+ * ficam registrados para rastreabilidade.
+ *
+ * @throws {ErroDeNegocio} se a mesma chave de acesso, ou a mesma NF do mesmo fornecedor, já estiver registrada.
+ */
+export async function registrarDocumento({ dados, arquivo, responsavel }) {
+  await simularLatencia(700)
+  const documentos = lerDocumentos()
+
+  if (dados.chaveAcesso && documentos.some((d) => d.chaveAcesso === dados.chaveAcesso)) {
+    throw new ErroDeNegocio(`Esta nota (chave de acesso terminada em ${dados.chaveAcesso.slice(-8)}) já está registrada.`)
+  }
+  const duplicado = documentos.find((d) => d.numeroNf === dados.numeroNf && d.fornecedor === dados.fornecedor)
+  if (duplicado) {
+    throw new ErroDeNegocio(`A NF ${dados.numeroNf} de ${dados.fornecedor} já está registrada no sistema.`)
+  }
+
+  const agora = new Date().toISOString()
+  const documento = {
+    id: `doc-${Date.now().toString(36)}`,
+    ...dados,
+    arquivoOriginal: arquivo,
+    nomeFinal: gerarNomenclatura({ ...dados, extensao: arquivo.extensao }),
+    pastaDestino: montarPastaDestino(dados),
+    status: 'processado',
+    observacao: null,
+    recebidoEm: agora,
+    processadoEm: agora,
+    responsavel,
+  }
+
+  salvarColecao('documentos', [documento, ...documentos])
+  return documento
+}

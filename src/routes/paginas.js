@@ -1,0 +1,11 @@
+import { lazy } from 'react'
+
+/**
+ * Telas já construídas, por caminho. As rotas ausentes daqui usam <EmConstrucao />.
+ * A cada etapa, a nova página entra neste mapa.
+ * Carregadas sob demanda (lazy): o código de cada tela só é baixado ao acessá-la.
+ */
+export const PAGINAS = {
+  '/': lazy(() => import('../pages/Dashboard.jsx')),
+  '/nova-nota': lazy(() => import('../pages/NovaNota.jsx')),
+}

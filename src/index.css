@@ -1,111 +1,174 @@
+@import "tailwindcss";
+
+/* Tema escuro controlado por data-theme no <html> (ver ThemeProvider). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ------------------------------------------------------------------
+   Tokens semânticos — tema claro (padrão)
+   ------------------------------------------------------------------ */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --canvas: #f7f8fa;
+  --surface: #ffffff;
+  --surface-muted: #f2f4f7;
+  --line: #e4e7ec;
+  --line-strong: #d0d5dd;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --fg: #101828;
+  --fg-muted: #667085;
+  --fg-subtle: #98a2b3;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --brand: #0b1f3a;
+  --brand-fg: #ffffff;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff4ff;
+  --primary-fg: #ffffff;
+
+  --success: #16a34a;
+  --success-soft: #ecfdf3;
+  --success-fg: #067647;
+
+  --warning: #d97706;
+  --warning-soft: #fffaeb;
+  --warning-fg: #b54708;
+
+  --danger: #dc2626;
+  --danger-soft: #fef3f2;
+  --danger-fg: #b42318;
+
+  /* Paleta categórica validada (luminosidade, croma, daltonismo e contraste) */
+  --dept-adm: #3e6bc9;
+  --dept-ope: #14917a;
+  --dept-ti: #a15bc9;
+
+  color-scheme: light;
+}
+
+/* ------------------------------------------------------------------
+   Tokens semânticos — tema escuro
+   ------------------------------------------------------------------ */
+[data-theme="dark"] {
+  --canvas: #0b0f17;
+  --surface: #111722;
+  --surface-muted: #171e2b;
+  --line: #1f2733;
+  --line-strong: #2a3444;
+
+  --fg: #e6ecf5;
+  --fg-muted: #8b95a7;
+  --fg-subtle: #5d6778;
+
+  --brand: #e6ecf5;
+  --brand-fg: #0b1f3a;
+
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-soft: #14213d;
+  --primary-fg: #ffffff;
+
+  --success: #22c55e;
+  --success-soft: #0f2a1c;
+  --success-fg: #4ade80;
+
+  --warning: #f59e0b;
+  --warning-soft: #2b1f0a;
+  --warning-fg: #fbbf24;
+
+  --danger: #ef4444;
+  --danger-soft: #2d1215;
+  --danger-fg: #f87171;
+
+  --dept-adm: #5a86de;
+  --dept-ope: #1a9f82;
+  --dept-ti: #a86cd0;
+
+  color-scheme: dark;
+}
+
+/* Expõe os tokens como utilitários do Tailwind: bg-surface, text-fg-muted, border-line… */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+
+  --color-brand: var(--brand);
+  --color-brand-fg: var(--brand-fg);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-fg: var(--primary-fg);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-fg: var(--success-fg);
+
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-fg: var(--warning-fg);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-fg: var(--danger-fg);
+
+  --color-dept-adm: var(--dept-adm);
+  --color-dept-ope: var(--dept-ope);
+  --color-dept-ti: var(--dept-ti);
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* Cards e painéis: 10px */
+  --radius-lg: 0.625rem;
+
+  --shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.05);
+  --shadow-overlay: 0 12px 32px -8px rgb(16 24 40 / 0.18), 0 4px 8px -4px rgb(16 24 40 / 0.08);
+
+  --animate-fade-in: fade-in 180ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+  body {
+    @apply bg-canvas font-sans text-sm text-fg;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 22%, transparent);
   }
 }
 
-body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
 }

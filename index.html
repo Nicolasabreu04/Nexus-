@@ -1,10 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>nexus-nf</title>
+    <meta name="description" content="NEXUS NF — Sistema de gestão, classificação e organização de notas fiscais." />
+    <title>NEXUS NF</title>
+    <script>
+      // Aplica o tema antes da renderização para evitar o "flash" de tema claro.
+      // A chave deve coincidir com THEME_STORAGE_KEY (src/context/theme-context.js).
+      (function () {
+        try {
+          var tema = localStorage.getItem('nexus-nf:tema')
+          var escuro =
+            tema === 'dark' ||
+            ((!tema || tema === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.dataset.theme = escuro ? 'dark' : 'light'
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light'
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
