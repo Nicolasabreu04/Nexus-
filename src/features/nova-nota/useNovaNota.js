@@ -246,6 +246,13 @@ export function useNovaNota() {
           ...paraDadosDaNota(form.getValues(), nomePadronizado),
           chaveAcesso: leitura?.chaveAcesso ?? null,
           origemDados: totalAutomaticos > 0 ? leitura.origem : 'manual',
+          leituraAutomatica:
+            totalAutomaticos > 0
+              ? {
+                  camposLidos: Object.values(leitura.origens).filter((o) => o.origem === 'documento').length,
+                  camposSugeridos: Object.values(leitura.origens).filter((o) => o.origem === 'historico').length,
+                }
+              : null,
         },
         arquivo: { nome: arquivo.name, extensao, tamanho: arquivo.size },
         responsavel: usuario.nome,

@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Briefcase, CircleCheck, Cog, Cpu, Info } from 'lucide-react'
 import { Controller } from 'react-hook-form'
+import { CampoTexto } from '../../components/forms/CampoTexto.jsx'
 import { FilePreview } from '../../components/forms/FilePreview.jsx'
 import { FormSection } from '../../components/forms/FormSection.jsx'
 import { NomenclaturaPreview } from '../../components/forms/NomenclaturaPreview.jsx'
@@ -8,7 +9,6 @@ import { OptionCards } from '../../components/forms/OptionCards.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { DateInput } from '../../components/ui/DateInput.jsx'
 import { Field } from '../../components/ui/Field.jsx'
-import { Input } from '../../components/ui/Input.jsx'
 import { SegmentedControl } from '../../components/ui/SegmentedControl.jsx'
 import { Select } from '../../components/ui/Select.jsx'
 import { DEPARTAMENTOS } from '../../models/departamentos.js'
@@ -31,38 +31,6 @@ const OPCOES_DEPARTAMENTO = DEPARTAMENTOS.map((d) => ({
 
 const OPCOES_REFERENCIA = TIPOS_REFERENCIA.map((t) => ({ value: t.sigla, label: `${t.sigla} — ${t.nome}` }))
 const OPCOES_PAGAMENTO = FORMAS_PAGAMENTO.map((p) => ({ value: p.sigla, label: `${p.sigla} — ${p.nome}` }))
-
-/** Campo de texto ligado ao formulário, com rótulo, erro e transformação opcional (máscara). */
-function CampoTexto({ control, name, label, hint, required, acessorio, transform = (v) => v, ...props }) {
-  return (
-    <Controller
-      control={control}
-      name={name}
-      render={({ field, fieldState }) => (
-        <Field
-          label={label}
-          htmlFor={name}
-          hint={hint}
-          error={fieldState.error?.message}
-          required={required}
-          acessorio={acessorio}
-        >
-          <Input
-            id={name}
-            name={field.name}
-            ref={field.ref}
-            value={field.value}
-            onChange={(event) => field.onChange(transform(event.target.value))}
-            onBlur={field.onBlur}
-            invalid={Boolean(fieldState.error)}
-            aria-describedby={`${name}-msg`}
-            {...props}
-          />
-        </Field>
-      )}
-    />
-  )
-}
 
 function CampoData({ control, name, label, hint, required, acessorio }) {
   return (

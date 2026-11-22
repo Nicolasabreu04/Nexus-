@@ -1,5 +1,4 @@
 import {
-  addDays,
   endOfDay,
   endOfMonth,
   format,
@@ -13,6 +12,7 @@ import { ptBR } from 'date-fns/locale'
 import { COMPARATIVOS_SEMANA_ANTERIOR } from '../mocks/dashboard.js'
 import { DEPARTAMENTOS } from '../models/departamentos.js'
 import { capitalizar } from '../utils/formatters.js'
+import { fimDaJanelaDeVencimento } from '../utils/vencimento.js'
 import { listarDocumentos } from './documentosService.js'
 
 /**
@@ -22,7 +22,6 @@ import { listarDocumentos } from './documentosService.js'
  */
 
 const STATUS_AGUARDANDO = ['pendente', 'em_conferencia']
-const JANELA_VENCIMENTO_DIAS = 7
 const MESES_NO_GRAFICO = 6
 const ITENS_POR_PENDENCIA = 3
 
@@ -45,7 +44,7 @@ function calcularResumo(documentos, agora) {
   const mesAtual = { start: startOfMonth(agora), end: agora }
   const mesAnteriorAteHoje = { start: startOfMonth(subMonths(agora, 1)), end: subMonths(agora, 1) }
 
-  const janelaVencimento = { start: startOfDay(agora), end: endOfDay(addDays(agora, JANELA_VENCIMENTO_DIAS)) }
+  const janelaVencimento = { start: startOfDay(agora), end: endOfDay(fimDaJanelaDeVencimento(agora)) }
 
   const aguardando = documentos.filter((d) => STATUS_AGUARDANDO.includes(d.status)).sort(maisAntigoPrimeiro('recebidoEm'))
   const incompletas = documentos.filter((d) => d.status === 'inconsistente').sort(maisRecentePrimeiro('recebidoEm'))

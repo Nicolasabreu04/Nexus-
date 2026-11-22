@@ -11,7 +11,7 @@ const SECOES = [
     titulo: 'Aguardando conferência',
     icon: ClipboardCheck,
     tom: 'bg-primary-soft text-primary',
-    link: '/documentos?status=pendente',
+    link: '/documentos?status=pendente,em_conferencia',
     detalhe: (d) => `Recebida ${formatarTempoRelativo(d.recebidoEm)}`,
   },
   {

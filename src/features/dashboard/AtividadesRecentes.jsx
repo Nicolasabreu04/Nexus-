@@ -44,7 +44,11 @@ export function AtividadesRecentes({ documentos }) {
                     {documento.filial}
                   </span>
                 </td>
-                <td className="px-5 py-3 font-mono tabular-nums text-fg">{documento.numeroNf}</td>
+                <td className="px-5 py-3 font-mono tabular-nums">
+                  <Link to={`/documentos?doc=${documento.id}`} className="text-fg hover:text-primary hover:underline">
+                    {documento.numeroNf}
+                  </Link>
+                </td>
                 <td className="px-5 py-3 font-medium text-fg">{documento.fornecedor}</td>
                 <td className="px-5 py-3">
                   <DepartamentoTag sigla={documento.departamento} />

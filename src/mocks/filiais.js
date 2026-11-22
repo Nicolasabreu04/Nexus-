@@ -3,6 +3,9 @@
  * As demais (26 no total) serão cadastradas pela tela de Filiais ou pela API.
  * CNPJ propositalmente vazio: não há dados reais cadastrados.
  */
+/** Quantidade de filiais da empresa (meta de cadastro exibida na tela de Filiais). */
+export const TOTAL_FILIAIS_EMPRESA = 26
+
 export const FILIAIS_DEMO = [
   { id: 'fil-ssa', sigla: 'SSA', nome: 'Salvador', cidade: 'Salvador', uf: 'BA', cnpj: null, ativa: true },
   { id: 'fil-mao', sigla: 'MAO', nome: 'Manaus', cidade: 'Manaus', uf: 'AM', cnpj: null, ativa: true },

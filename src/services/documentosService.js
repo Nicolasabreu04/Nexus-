@@ -1,19 +1,18 @@
-import { gerarDocumentosDemo } from '../mocks/documentos.js'
 import { gerarNomenclatura, montarPastaDestino } from '../utils/nomenclatura.js'
+import { lerDocumentosDb } from './api/colecoes.js'
 import { ErroDeNegocio } from './api/erros.js'
-import { lerColecao, salvarColecao, simularLatencia } from './api/mockDb.js'
+import { salvarColecao, simularLatencia } from './api/mockDb.js'
+import { gravarEventosDoDocumento } from './historicoService.js'
 
 /**
  * Serviço de documentos fiscais.
  * Hoje: dados demonstrativos no navegador. Futuro: chamadas à API FastAPI.
  */
 
-const lerDocumentos = () => lerColecao('documentos', gerarDocumentosDemo)
-
 /** Lista todos os documentos, do mais recente ao mais antigo. Futuro: GET /documentos */
 export async function listarDocumentos() {
   await simularLatencia()
-  return lerDocumentos()
+  return lerDocumentosDb()
 }
 
 /**
@@ -23,15 +22,16 @@ export async function listarDocumentos() {
  * (nome, extensão, tamanho). A movimentação para /DOCUMENTOS/{AREA}/{FILIAL}/
  * será feita pelo backend Python.
  *
- * @param {{ dados: object, arquivo: { nome: string, extensao: string, tamanho: number }, responsavel: string }} entrada
- * `dados.chaveAcesso` (quando lida do documento) e `dados.origemDados` ('xml' | 'pdf' | 'manual')
- * ficam registrados para rastreabilidade.
+ * `dados.chaveAcesso` (quando lida do documento), `dados.origemDados` ('xml' | 'pdf' | 'manual')
+ * e `dados.leituraAutomatica` ({ camposLidos, camposSugeridos }) ficam registrados para rastreabilidade.
+ * As operações também são gravadas no histórico de processamento.
  *
+ * @param {{ dados: object, arquivo: { nome: string, extensao: string, tamanho: number }, responsavel: string }} entrada
  * @throws {ErroDeNegocio} se a mesma chave de acesso, ou a mesma NF do mesmo fornecedor, já estiver registrada.
  */
 export async function registrarDocumento({ dados, arquivo, responsavel }) {
   await simularLatencia(700)
-  const documentos = lerDocumentos()
+  const documentos = lerDocumentosDb()
 
   if (dados.chaveAcesso && documentos.some((d) => d.chaveAcesso === dados.chaveAcesso)) {
     throw new ErroDeNegocio(`Esta nota (chave de acesso terminada em ${dados.chaveAcesso.slice(-8)}) já está registrada.`)
@@ -56,5 +56,6 @@ export async function registrarDocumento({ dados, arquivo, responsavel }) {
   }
 
   salvarColecao('documentos', [documento, ...documentos])
+  gravarEventosDoDocumento(documento)
   return documento
 }
