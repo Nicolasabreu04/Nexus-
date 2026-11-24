@@ -1,0 +1,17 @@
+# Dependências da API (versões fixas para o ambiente ser reproduzível)
+fastapi==0.162.2
+uvicorn==0.54.0
+pydantic==2.14.3
+pydantic-settings==2.16.2
+sqlalchemy==2.1.8
+alembic==1.20.1
+
+# Dependências indiretas fixadas (só versões publicadas há pelo menos duas semanas)
+starlette==1.10.0
+pydantic-core==2.50.4
+anyio==4.16.0
+annotated-doc==0.0.5
+mako==1.4.3
+markupsafe==3.0.4
+typing-inspection==0.4.5
+click==8.5.1
