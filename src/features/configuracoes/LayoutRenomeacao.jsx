@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { History, PencilRuler } from 'lucide-react'
 import { Badge } from '../../components/ui/Badge.jsx'
 import { Button } from '../../components/ui/Button.jsx'
+import { useAuth } from '../../hooks/useAuth.js'
 import { Skeleton } from '../../components/ui/Skeleton.jsx'
 import { useServico } from '../../hooks/useServico.js'
 import { EXEMPLO_NOMENCLATURA, SEGMENTOS_NOMENCLATURA } from '../../models/nomenclatura.js'
@@ -14,6 +15,7 @@ import { EditorLayoutRenomeacao } from './EditorLayoutRenomeacao.jsx'
 export function LayoutRenomeacao() {
   const modelo = useServico(obterModeloNomenclatura, { recarregarQuando: ['nomenclatura', 'documentos'] })
   const [editando, setEditando] = useState(false)
+  const { administrador } = useAuth()
 
   if (!modelo.dados) return <Skeleton className="h-48" />
 
@@ -30,10 +32,14 @@ export function LayoutRenomeacao() {
             Ex.: {gerarNomenclatura({ ...EXEMPLO_NOMENCLATURA, extensao: 'pdf' }, layout)}
           </p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => setEditando(true)}>
-          <PencilRuler />
-          Ajustar layout
-        </Button>
+        {administrador ? (
+          <Button variant="secondary" size="sm" onClick={() => setEditando(true)}>
+            <PencilRuler />
+            Ajustar layout
+          </Button>
+        ) : (
+          <p className="max-w-56 text-xs text-fg-muted">Somente o administrador pode ajustar o layout.</p>
+        )}
       </div>
 
       <p className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">

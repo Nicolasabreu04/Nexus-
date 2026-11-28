@@ -4,6 +4,8 @@ import { lerDocumentosDb, lerHistoricoDb, lerNomenclaturaDb } from './api/coleco
 import { ErroDeNegocio } from './api/erros.js'
 import { salvarColecao, simularLatencia } from './api/mockDb.js'
 import { gravarEvento, gravarEventosDoDocumento } from './historicoService.js'
+import { MODO_API } from './api/modo.js'
+import * as remoto from './remoto/index.js'
 
 /**
  * Serviço de documentos fiscais.
@@ -12,6 +14,7 @@ import { gravarEvento, gravarEventosDoDocumento } from './historicoService.js'
 
 /** Lista todos os documentos, do mais recente ao mais antigo. Futuro: GET /documentos */
 export async function listarDocumentos() {
+  if (MODO_API) return remoto.listarDocumentos()
   await simularLatencia()
   return lerDocumentosDb()
 }
@@ -31,10 +34,12 @@ export async function listarDocumentos() {
  * no documento (`versaoNomenclatura`). Mudanças futuras no layout não renomeiam
  * documentos já organizados.
  *
- * @param {{ dados: object, arquivo: { nome: string, extensao: string, tamanho: number }, responsavel: string }} entrada
+ * @param {{ dados: object, arquivo: { nome: string, extensao: string, tamanho: number }, conteudo?: File,
+ *           responsavel: string }} entrada  `conteudo`: o arquivo em si (usado no modo servidor).
  * @throws {ErroDeNegocio} se a mesma chave de acesso, ou a mesma NF do mesmo fornecedor, já estiver registrada.
  */
-export async function registrarDocumento({ dados, arquivo, responsavel }) {
+export async function registrarDocumento({ dados, arquivo, conteudo, responsavel }) {
+  if (MODO_API) return remoto.registrarDocumento({ dados, conteudo })
   await simularLatencia(700)
   const documentos = lerDocumentosDb()
 
@@ -98,6 +103,7 @@ function exigirStatus(documento, permitidos, acao) {
 
 /** Pendente → em conferência. Futuro: POST /documentos/{id}/enviar-conferencia */
 export async function enviarParaConferencia(id, responsavel) {
+  if (MODO_API) return remoto.enviarParaConferencia(id)
   await simularLatencia(300)
   const documento = atualizarDocumento(id, (atual) => {
     exigirStatus(atual, ['pendente'], 'enviar para conferência')
@@ -114,6 +120,7 @@ export async function enviarParaConferencia(id, responsavel) {
 
 /** Pendente/em conferência → com inconsistência. Futuro: POST /documentos/{id}/inconsistencia */
 export async function registrarInconsistencia(id, observacao, responsavel) {
+  if (MODO_API) return remoto.registrarInconsistencia(id, observacao)
   await simularLatencia(300)
   const documento = atualizarDocumento(id, (atual) => {
     exigirStatus(atual, ['pendente', 'em_conferencia'], 'registrar inconsistência')
@@ -130,6 +137,7 @@ export async function registrarInconsistencia(id, observacao, responsavel) {
  * @param {{ filial, departamento, tipoReferencia, numeroReferencia, pagamento, vencimento }} dados  vencimento em ISO
  */
 export async function concluirClassificacao(id, dados, responsavel) {
+  if (MODO_API) return remoto.concluirClassificacao(id, dados)
   await simularLatencia(500)
   const modelo = lerNomenclaturaDb()
   const agora = new Date().toISOString()
@@ -163,6 +171,7 @@ export async function concluirClassificacao(id, dados, responsavel) {
 
 /** Quantidade de documentos que exigem ação (menu lateral). Futuro: GET /documentos/pendencias */
 export async function contarDocumentosEmAberto() {
+  if (MODO_API) return remoto.contarDocumentosEmAberto()
   await simularLatencia(100)
   return lerDocumentosDb().filter((d) => STATUS_EM_ABERTO.includes(d.status)).length
 }

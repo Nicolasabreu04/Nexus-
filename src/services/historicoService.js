@@ -2,6 +2,8 @@ import { USUARIO_DEMO } from '../mocks/usuario.js'
 import { criarEvento, eventosDoDocumento } from '../models/eventos.js'
 import { lerHistoricoDb } from './api/colecoes.js'
 import { salvarColecao, simularLatencia } from './api/mockDb.js'
+import { MODO_API } from './api/modo.js'
+import * as remoto from './remoto/index.js'
 
 /**
  * Serviço do histórico de processamento (trilha de auditoria).
@@ -13,12 +15,14 @@ const maisRecentePrimeiro = (a, b) => b.ocorridoEm.localeCompare(a.ocorridoEm)
 
 /** Todos os eventos, do mais recente ao mais antigo. */
 export async function listarEventos() {
+  if (MODO_API) return remoto.listarEventos()
   await simularLatencia()
   return [...lerHistoricoDb()].sort(maisRecentePrimeiro)
 }
 
 /** Eventos de um documento, em ordem cronológica (linha do tempo do documento). */
 export async function listarEventosDoDocumento(documentoId) {
+  if (MODO_API) return remoto.listarEventosDoDocumento(documentoId)
   await simularLatencia(150)
   return lerHistoricoDb()
     .filter((evento) => evento.documentoId === documentoId)

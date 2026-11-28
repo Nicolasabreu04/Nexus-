@@ -21,7 +21,8 @@ export const EVENTO_DADOS_ALTERADOS = 'nexus-nf:dados-alterados'
 /** Nome da coleção a partir da chave do localStorage (ou null se não for do sistema). */
 export const colecaoDaChave = (chave) => (chave?.startsWith(PREFIXO) ? chave.slice(PREFIXO.length) : null)
 
-function avisarAlteracao(colecoes) {
+/** Avisa as telas abertas de que coleções mudaram (também usado pelo modo servidor, após gravar na API). */
+export function avisarAlteracao(colecoes) {
   if (typeof window === 'undefined' || colecoes.length === 0) return
   window.dispatchEvent(new CustomEvent(EVENTO_DADOS_ALTERADOS, { detail: { colecoes } }))
 }

@@ -2,6 +2,8 @@ import { modeloNomenclaturaSchema } from '../schemas/nomenclaturaSchema.js'
 import { lerDocumentosDb, lerNomenclaturaDb } from './api/colecoes.js'
 import { ErroDeNegocio } from './api/erros.js'
 import { salvarColecao, simularLatencia } from './api/mockDb.js'
+import { MODO_API } from './api/modo.js'
+import * as remoto from './remoto/index.js'
 
 /**
  * Layout da renomeação (padrão de nomenclatura) da empresa.
@@ -13,6 +15,7 @@ import { salvarColecao, simularLatencia } from './api/mockDb.js'
 
 /** Layout vigente e quantos documentos já foram nomeados (com qualquer versão). */
 export async function obterModeloNomenclatura() {
+  if (MODO_API) return remoto.obterModeloNomenclatura()
   await simularLatencia(150)
   return { ...lerNomenclaturaDb(), documentosNomeados: lerDocumentosDb().filter((d) => d.nomeFinal).length }
 }
@@ -23,6 +26,7 @@ export async function obterModeloNomenclatura() {
  * @param {string} responsavel
  */
 export async function salvarModeloNomenclatura(dados, responsavel) {
+  if (MODO_API) return remoto.salvarModeloNomenclatura(dados)
   await simularLatencia(400)
   const validacao = modeloNomenclaturaSchema.safeParse(dados)
   if (!validacao.success) throw new ErroDeNegocio(validacao.error.issues[0].message)

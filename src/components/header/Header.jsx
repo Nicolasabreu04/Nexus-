@@ -10,7 +10,7 @@ import { NotificationsMenu } from './NotificationsMenu.jsx'
 import { UserMenu } from './UserMenu.jsx'
 
 /** Barra superior: menu, trilha/título, pesquisa (quando a página tem), notificações e usuário. */
-export function Header({ onLogout }) {
+export function Header({ onLogout, onTrocarSenha }) {
   const { isMobile, collapsed, toggle } = useSidebar()
   const { busca } = usePageMeta()
   const { pathname } = useLocation()
@@ -33,7 +33,7 @@ export function Header({ onLogout }) {
         {busca && <HeaderSearch key={pathname} placeholder={busca} className="hidden w-56 md:block lg:w-72" />}
         <NotificationsMenu />
         <span className="mx-1 hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
-        <UserMenu onLogout={onLogout} />
+        <UserMenu onLogout={onLogout} onTrocarSenha={onTrocarSenha} />
       </div>
     </header>
   )

@@ -12,6 +12,7 @@ import { AvisoSemCadastro } from '../features/fornecedores/AvisoSemCadastro.jsx'
 import { DetalhesFornecedor } from '../features/fornecedores/DetalhesFornecedor.jsx'
 import { FormularioFornecedor } from '../features/fornecedores/FormularioFornecedor.jsx'
 import { TabelaFornecedores } from '../features/fornecedores/TabelaFornecedores.jsx'
+import { useAuth } from '../hooks/useAuth.js'
 import { useCadastro } from '../hooks/useCadastro.js'
 import { usePageMeta } from '../hooks/usePageMeta.js'
 import { useServico } from '../hooks/useServico.js'
@@ -37,6 +38,8 @@ const CONFIG = {
 export default function Fornecedores() {
   const { titulo, descricao } = usePageMeta()
   const cadastro = useCadastro(CONFIG)
+  // Perfil administrativo consulta; só o administrador cadastra, edita e desativa.
+  const { administrador } = useAuth()
   const semCadastro = useServico(listarFornecedoresSemCadastro, { recarregarQuando: ['fornecedores', 'documentos'] })
   const { paginaAtual, formulario } = cadastro
 
@@ -51,16 +54,18 @@ export default function Fornecedores() {
         title={titulo}
         description={descricao}
         actions={
+          administrador && (
           <Button onClick={() => cadastro.abrirCriacao()}>
             <Plus />
             Adicionar Fornecedor
           </Button>
+          )
         }
       />
 
       <AvisoSemCadastro
         fornecedores={semCadastro.dados}
-        onCadastrar={(f) => cadastro.abrirCriacao({ nome: f.nomePadronizado, nomePadronizado: f.nomePadronizado })}
+        onCadastrar={administrador ? (f) => cadastro.abrirCriacao({ nome: f.nomePadronizado, nomePadronizado: f.nomePadronizado }) : undefined}
       />
 
       <Card className="overflow-hidden">
@@ -110,9 +115,9 @@ export default function Fornecedores() {
           <>
             <TabelaFornecedores
               fornecedores={paginaAtual.itens}
-              onEditar={cadastro.abrirEdicao}
+              onEditar={administrador ? cadastro.abrirEdicao : undefined}
               onDetalhes={cadastro.abrirDetalhes}
-              onAlterarStatus={cadastro.pedirAlteracaoStatus}
+              onAlterarStatus={administrador ? cadastro.pedirAlteracaoStatus : undefined}
             />
             <Paginacao
               pagina={paginaAtual.pagina}
@@ -150,10 +155,13 @@ export default function Fornecedores() {
       <DetalhesFornecedor
         fornecedor={cadastro.detalhes}
         onFechar={cadastro.fecharDetalhes}
-        onEditar={(fornecedor) => {
+        onEditar={
+          administrador &&
+          ((fornecedor) => {
           cadastro.fecharDetalhes()
           cadastro.abrirEdicao(fornecedor)
-        }}
+          })
+        }
       />
 
       <ConfirmarStatusModal

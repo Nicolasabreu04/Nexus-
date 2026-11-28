@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:api": "vite --mode api",
     "build": "vite build",
+    "build:api": "vite build --mode api",
     "lint": "eslint .",
     "preview": "vite preview",
+    "preview:api": "vite preview --mode api",
     "test": "vitest run",
     "test:watch": "vitest",
     "api": "cd backend && .venv\\Scripts\\python.exe -m uvicorn app.main:app --reload",

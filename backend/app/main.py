@@ -43,8 +43,18 @@ def criar_app() -> FastAPI:
         version=__version__,
         description=(
             "Classificação e renomeação padronizada de notas fiscais. "
-            "Todas as respostas de erro seguem o formato `{mensagem, campo}`."
+            "Todas as respostas de erro seguem o formato `{mensagem, campo}`.\n\n"
+            "**Para testar:** clique em **Authorize**, preencha *username* (e-mail) e *password* (senha), "
+            "clique em Authorize e feche. Depois, abra qualquer rota, clique em **Execute** e veja a resposta."
         ),
+        # Ajustes da documentação interativa (/docs):
+        swagger_ui_parameters={
+            "persistAuthorization": True,  # o login continua valendo ao recarregar a página
+            "tryItOutEnabled": True,  # campos já liberados para testar, sem clicar em "Try it out"
+            "filter": True,  # caixa de busca para filtrar as rotas
+            "displayRequestDuration": True,  # mostra quanto tempo a API levou para responder
+            "defaultModelsExpandDepth": -1,  # esconde a lista técnica de "Schemas" no fim da página
+        },
     )
 
     app.add_middleware(

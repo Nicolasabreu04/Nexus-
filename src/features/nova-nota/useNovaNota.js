@@ -201,6 +201,7 @@ export function useNovaNota() {
 ? contarOrigens(leitura.origens) : null,
         },
         arquivo: { nome: arquivo.name, extensao, tamanho: arquivo.size },
+        conteudo: arquivo,
         responsavel: usuario.nome,
       })
       setDocumentoRegistrado(documento)

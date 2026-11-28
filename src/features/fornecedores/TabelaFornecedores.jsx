@@ -25,13 +25,18 @@ function AcoesFornecedor({ fornecedor, onEditar, onDetalhes, onAlterarStatus }) 
       <DropdownItem icon={FileSearch} onSelect={() => onDetalhes(fornecedor)}>
         Consultar informações
       </DropdownItem>
-      <DropdownItem icon={Pencil} onSelect={() => onEditar(fornecedor)}>
-        Editar
-      </DropdownItem>
-      <DropdownSeparator />
-      <DropdownItem icon={fornecedor.ativo ? PowerOff : Power} danger={fornecedor.ativo} onSelect={() => onAlterarStatus(fornecedor)}>
-        {fornecedor.ativo ? 'Desativar' : 'Reativar'}
-      </DropdownItem>
+      {/* Editar e desativar: só para quem pode alterar cadastros (administrador). */}
+      {onEditar && (
+        <>
+          <DropdownItem icon={Pencil} onSelect={() => onEditar(fornecedor)}>
+            Editar
+          </DropdownItem>
+          <DropdownSeparator />
+          <DropdownItem icon={fornecedor.ativo ? PowerOff : Power} danger={fornecedor.ativo} onSelect={() => onAlterarStatus(fornecedor)}>
+            {fornecedor.ativo ? 'Desativar' : 'Reativar'}
+          </DropdownItem>
+        </>
+      )}
     </DropdownMenu>
   )
 }

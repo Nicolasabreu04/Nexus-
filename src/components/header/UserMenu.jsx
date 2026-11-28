@@ -1,4 +1,4 @@
-import { LogOut, Monitor, Moon, Settings, Sun } from 'lucide-react'
+import { KeyRound, LogOut, Monitor, Moon, Settings, Sun } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useTheme } from '../../hooks/useTheme.js'
@@ -14,8 +14,8 @@ const OPCOES_TEMA = [
 ]
 
 /** Avatar do header com dados do usuário, tema, configurações e sair. */
-export function UserMenu({ onLogout }) {
-  const { usuario } = useAuth()
+export function UserMenu({ onLogout, onTrocarSenha }) {
+  const { usuario, modoServidor, administrador } = useAuth()
   const { theme, setTheme } = useTheme()
   const navigate = useNavigate()
 
@@ -36,6 +36,9 @@ export function UserMenu({ onLogout }) {
       <div className="px-2.5 py-2">
         <p className="truncate text-[13px] font-semibold text-fg">{usuario.nome}</p>
         <p className="truncate text-xs text-fg-muted">{usuario.email}</p>
+        {modoServidor && (
+          <p className="mt-1 text-[11px] font-medium text-primary">{administrador ? 'Administrador' : 'Administrativo'}</p>
+        )}
       </div>
       <DropdownSeparator />
       <div className="px-2.5 py-2">
@@ -53,6 +56,11 @@ export function UserMenu({ onLogout }) {
       <DropdownItem icon={Settings} onSelect={() => navigate('/configuracoes')}>
         Configurações
       </DropdownItem>
+      {modoServidor && (
+        <DropdownItem icon={KeyRound} onSelect={onTrocarSenha}>
+          Alterar senha
+        </DropdownItem>
+      )}
       <DropdownItem icon={LogOut} onSelect={onLogout} danger>
         Sair
       </DropdownItem>

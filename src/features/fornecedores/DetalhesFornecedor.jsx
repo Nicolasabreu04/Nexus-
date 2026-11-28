@@ -72,10 +72,12 @@ export function DetalhesFornecedor({ fornecedor, onFechar, onEditar }) {
       footer={
         fornecedor && (
           <>
-            <Button variant="secondary" onClick={() => onEditar(fornecedor)}>
-              <Pencil />
-              Editar
-            </Button>
+            {onEditar && (
+              <Button variant="secondary" onClick={() => onEditar(fornecedor)}>
+                <Pencil />
+                Editar
+              </Button>
+            )}
             <Button onClick={onFechar}>Fechar</Button>
           </>
         )

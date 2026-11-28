@@ -3,6 +3,8 @@ import { lerDocumentosDb, lerFornecedoresDb } from './api/colecoes.js'
 import { ErroDeNegocio } from './api/erros.js'
 import { salvarColecao, simularLatencia } from './api/mockDb.js'
 import { calcularUso, detalharUso } from './api/uso.js'
+import { MODO_API } from './api/modo.js'
+import * as remoto from './remoto/index.js'
 
 /**
  * Serviço de fornecedores.
@@ -43,6 +45,7 @@ function garantirUnicidade(fornecedores, dados, idAtual = null) {
 
 /** Lista os fornecedores com a quantidade de documentos de cada um. Futuro: GET /fornecedores */
 export async function listarFornecedores() {
+  if (MODO_API) return remoto.listarFornecedores()
   await simularLatencia(150)
   const documentos = lerDocumentosDb()
   return lerFornecedores().map((fornecedor) => comUso(fornecedor, documentos))
@@ -53,6 +56,7 @@ export async function listarFornecedores() {
  * (notas processadas com um fornecedor novo). Futuro: GET /fornecedores/sem-cadastro
  */
 export async function listarFornecedoresSemCadastro() {
+  if (MODO_API) return remoto.listarFornecedoresSemCadastro()
   await simularLatencia(150)
   const cadastrados = new Set(lerFornecedores().map((f) => f.nomePadronizado))
   const contagem = new Map()
@@ -66,12 +70,14 @@ export async function listarFornecedoresSemCadastro() {
 
 /** Detalhes de uso de um fornecedor. Futuro: GET /fornecedores/{id}/uso */
 export async function obterUsoFornecedor(nomePadronizado) {
+  if (MODO_API) return remoto.obterUsoFornecedor(nomePadronizado)
   await simularLatencia(150)
   return detalharUso(lerDocumentosDb(), 'fornecedor', nomePadronizado)
 }
 
 /** Futuro: POST /fornecedores */
 export async function criarFornecedor(dados) {
+  if (MODO_API) return remoto.criarFornecedor(dados)
   await simularLatencia(400)
   const fornecedores = lerFornecedores()
   const fornecedor = { id: `for-${Date.now().toString(36)}`, ...normalizar(dados), ativo: true }
@@ -82,6 +88,7 @@ export async function criarFornecedor(dados) {
 
 /** Futuro: PUT /fornecedores/{id} */
 export async function atualizarFornecedor(id, dados) {
+  if (MODO_API) return remoto.atualizarFornecedor(id, dados)
   await simularLatencia(400)
   const fornecedores = lerFornecedores()
   const atual = fornecedores.find((f) => f.id === id)
@@ -103,6 +110,7 @@ export async function atualizarFornecedor(id, dados) {
 
 /** Ativa ou desativa. Inativos não são sugeridos na Nova Nota Fiscal. Futuro: PATCH /fornecedores/{id}/status */
 export async function alterarStatusFornecedor(id, ativo) {
+  if (MODO_API) return remoto.alterarStatusFornecedor(id, ativo)
   await simularLatencia(300)
   const fornecedores = lerFornecedores()
   if (!fornecedores.some((f) => f.id === id)) throw new ErroDeNegocio('Fornecedor não encontrado.')

@@ -14,6 +14,8 @@ import { DEPARTAMENTOS } from '../models/departamentos.js'
 import { capitalizar } from '../utils/formatters.js'
 import { fimDaJanelaDeVencimento } from '../utils/vencimento.js'
 import { listarDocumentos } from './documentosService.js'
+import { MODO_API } from './api/modo.js'
+import * as remoto from './remoto/index.js'
 
 /**
  * Resumo da Visão Geral.
@@ -33,6 +35,7 @@ const maisRecentePrimeiro = (campo) => (a, b) => b[campo].localeCompare(a[campo]
 const maisAntigoPrimeiro = (campo) => (a, b) => a[campo].localeCompare(b[campo])
 
 export async function obterResumoDashboard() {
+  if (MODO_API) return remoto.obterResumoDashboard()
   const documentos = await listarDocumentos()
   return calcularResumo(documentos, new Date())
 }

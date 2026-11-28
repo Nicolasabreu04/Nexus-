@@ -237,6 +237,15 @@ def test_redefinir_senha_desbloqueia_e_pede_troca(cliente, cliente_anonimo, sess
     assert entrar(cliente_anonimo, {**MARIANA, "senha": "temporaria-1"}).status_code == 200
 
 
-def test_docs_tem_o_botao_authorize(cliente_anonimo):
+def test_docs_tem_o_botao_authorize_com_email_e_senha(cliente_anonimo):
     esquema = cliente_anonimo.get("/openapi.json").json()
-    assert esquema["components"]["securitySchemes"]["HTTPBearer"]["scheme"] == "bearer"
+    fluxo = esquema["components"]["securitySchemes"]["OAuth2PasswordBearer"]["flows"]["password"]
+    assert fluxo["tokenUrl"] == "/api/auth/token"
+
+    # O botão Authorize envia um formulário com username (e-mail) e password.
+    r = cliente_anonimo.post("/api/auth/token", data={"username": MARIANA["email"], "password": MARIANA["senha"]})
+    assert r.json()["token_type"] == "bearer"
+    eu = cliente_anonimo.get("/api/auth/eu", headers=com_token(r.json()["access_token"]))
+    assert eu.json()["nome"] == "Mariana Costa"
+    r = cliente_anonimo.post("/api/auth/token", data={"username": MARIANA["email"], "password": "errada123"})
+    assert r.status_code == 401

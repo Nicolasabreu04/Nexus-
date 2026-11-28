@@ -22,13 +22,18 @@ function AcoesFilial({ filial, onEditar, onDetalhes, onAlterarStatus }) {
       <DropdownItem icon={FileSearch} onSelect={() => onDetalhes(filial)}>
         Consultar informações
       </DropdownItem>
-      <DropdownItem icon={Pencil} onSelect={() => onEditar(filial)}>
-        Editar
-      </DropdownItem>
-      <DropdownSeparator />
-      <DropdownItem icon={filial.ativa ? PowerOff : Power} danger={filial.ativa} onSelect={() => onAlterarStatus(filial)}>
-        {filial.ativa ? 'Desativar' : 'Reativar'}
-      </DropdownItem>
+      {/* Editar e desativar: só para quem pode alterar cadastros (administrador). */}
+      {onEditar && (
+        <>
+          <DropdownItem icon={Pencil} onSelect={() => onEditar(filial)}>
+            Editar
+          </DropdownItem>
+          <DropdownSeparator />
+          <DropdownItem icon={filial.ativa ? PowerOff : Power} danger={filial.ativa} onSelect={() => onAlterarStatus(filial)}>
+            {filial.ativa ? 'Desativar' : 'Reativar'}
+          </DropdownItem>
+        </>
+      )}
     </DropdownMenu>
   )
 }

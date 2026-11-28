@@ -1,7 +1,9 @@
 import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '../components/layout/AppLayout.jsx'
+import { SomenteAdministrador } from '../components/layout/SomenteAdministrador.jsx'
 import EmConstrucao from '../pages/EmConstrucao.jsx'
 import GuiaVisual from '../pages/GuiaVisual.jsx'
+import Login from '../pages/Login.jsx'
 import NotFound from '../pages/NotFound.jsx'
 import RouteError from '../pages/RouteError.jsx'
 import { NAV_GRUPOS } from './navigation.js'
@@ -14,7 +16,13 @@ const rotasDoMenu = NAV_GRUPOS.flatMap((grupo) =>
 
     return {
       ...caminho,
-      element: <Pagina />,
+      element: item.somenteAdministrador ? (
+        <SomenteAdministrador>
+          <Pagina />
+        </SomenteAdministrador>
+      ) : (
+        <Pagina />
+      ),
       handle: {
         titulo: item.titulo ?? item.label,
         descricao: item.descricao,
@@ -33,6 +41,7 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [...rotasDoMenu, { path: '*', element: <NotFound />, handle: { titulo: 'Página não encontrada' } }],
   },
+  { path: '/login', element: <Login />, errorElement: <RouteError /> },
   {
     // Fora do menu: referência da identidade visual (Etapa 1), útil na apresentação do TCC.
     path: '/guia-visual',

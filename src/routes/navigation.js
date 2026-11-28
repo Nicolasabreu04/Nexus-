@@ -1,4 +1,14 @@
-import { Building2, FilePlus2, Files, FolderInput, History, LayoutDashboard, Settings, Truck } from 'lucide-react'
+import {
+  Building2,
+  FilePlus2,
+  Files,
+  FolderInput,
+  History,
+  LayoutDashboard,
+  Settings,
+  Truck,
+  Users,
+} from 'lucide-react'
 
 /**
  * Fonte única da navegação: usada pela sidebar e pelo roteador.
@@ -82,6 +92,15 @@ export const NAV_GRUPOS = [
     titulo: 'Sistema',
     itens: [
       {
+        to: '/usuarios',
+        label: 'Usuários',
+        icon: Users,
+        descricao: 'Quem acessa o sistema e com qual perfil.',
+        busca: 'Buscar usuário…',
+        somenteAdministrador: true,
+        somenteServidor: true,
+      },
+      {
         to: '/configuracoes',
         label: 'Configurações',
         icon: Settings,
@@ -91,3 +110,11 @@ export const NAV_GRUPOS = [
     ],
   },
 ]
+
+/**
+ * O item aparece para este usuário?
+ * somenteAdministrador → só para o perfil administrador;
+ * somenteServidor      → só no modo servidor (ex.: usuários, que não existem no modo offline).
+ */
+export const itemVisivel = (item, { administrador, modoServidor }) =>
+  (!item.somenteAdministrador || administrador) && (!item.somenteServidor || modoServidor)

@@ -3,6 +3,8 @@ import { lerDocumentosDb, lerFiliaisDb } from './api/colecoes.js'
 import { ErroDeNegocio } from './api/erros.js'
 import { salvarColecao, simularLatencia } from './api/mockDb.js'
 import { calcularUso, detalharUso } from './api/uso.js'
+import { MODO_API } from './api/modo.js'
+import * as remoto from './remoto/index.js'
 
 /**
  * Serviço de filiais.
@@ -38,6 +40,7 @@ function garantirUnicidade(filiais, dados, idAtual = null) {
 
 /** Lista as filiais com a quantidade de documentos de cada uma. Futuro: GET /filiais */
 export async function listarFiliais() {
+  if (MODO_API) return remoto.listarFiliais()
   await simularLatencia(150)
   const documentos = lerDocumentosDb()
   return lerFiliais().map((filial) => comUso(filial, documentos))
@@ -45,12 +48,14 @@ export async function listarFiliais() {
 
 /** Detalhes de uso de uma filial. Futuro: GET /filiais/{sigla}/uso */
 export async function obterUsoFilial(sigla) {
+  if (MODO_API) return remoto.obterUsoFilial(sigla)
   await simularLatencia(150)
   return detalharUso(lerDocumentosDb(), 'filial', sigla)
 }
 
 /** Futuro: POST /filiais */
 export async function criarFilial(dados) {
+  if (MODO_API) return remoto.criarFilial(dados)
   await simularLatencia(400)
   const filiais = lerFiliais()
   const filial = { id: `fil-${Date.now().toString(36)}`, ...normalizar(dados), ativa: true }
@@ -65,6 +70,7 @@ export async function criarFilial(dados) {
  * e da pasta de destino (/DOCUMENTOS/{AREA}/{FILIAL}/).
  */
 export async function atualizarFilial(id, dados) {
+  if (MODO_API) return remoto.atualizarFilial(id, dados)
   await simularLatencia(400)
   const filiais = lerFiliais()
   const atual = filiais.find((f) => f.id === id)
@@ -85,6 +91,7 @@ export async function atualizarFilial(id, dados) {
 
 /** Ativa ou desativa. Filiais inativas não aparecem na Nova Nota Fiscal. Futuro: PATCH /filiais/{id}/status */
 export async function alterarStatusFilial(id, ativa) {
+  if (MODO_API) return remoto.alterarStatusFilial(id, ativa)
   await simularLatencia(300)
   const filiais = lerFiliais()
   if (!filiais.some((f) => f.id === id)) throw new ErroDeNegocio('Filial não encontrada.')

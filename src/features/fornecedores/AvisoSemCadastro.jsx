@@ -22,21 +22,24 @@ export function AvisoSemCadastro({ fornecedores, onCadastrar }) {
               : `${fornecedores.length} fornecedores aparecem em documentos, mas não estão cadastrados`}
           </h2>
           <p className="mt-0.5 text-[13px] text-fg-muted">
-            Cadastre-os para padronizar o nome e permitir a identificação automática nas próximas notas.
+            {onCadastrar
+              ? 'Cadastre-os para padronizar o nome e permitir a identificação automática nas próximas notas.'
+              : 'Peça ao administrador para cadastrá-los: isso padroniza o nome e permite a identificação automática.'}
           </p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {fornecedores.map((f) => (
               <li key={f.nomePadronizado}>
                 <button
                   type="button"
-                  onClick={() => onCadastrar(f)}
-                  className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-medium text-fg shadow-xs transition-colors hover:border-primary/40 hover:text-primary"
+                  disabled={!onCadastrar}
+                  onClick={() => onCadastrar?.(f)}
+                  className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-medium text-fg shadow-xs transition-colors enabled:hover:border-primary/40 enabled:hover:text-primary"
                 >
                   <span className="font-mono">{f.nomePadronizado}</span>
                   <span className="text-fg-muted">
                     {formatarNumero(f.totalDocumentos)} {f.totalDocumentos === 1 ? 'doc.' : 'docs.'}
                   </span>
-                  <span className="text-primary">Cadastrar</span>
+                  {onCadastrar && <span className="text-primary">Cadastrar</span>}
                 </button>
               </li>
             ))}

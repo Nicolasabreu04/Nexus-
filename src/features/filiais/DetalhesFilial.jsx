@@ -63,10 +63,12 @@ export function DetalhesFilial({ filial, onFechar, onEditar }) {
       footer={
         filial && (
           <>
-            <Button variant="secondary" onClick={() => onEditar(filial)}>
-              <Pencil />
-              Editar
-            </Button>
+            {onEditar && (
+              <Button variant="secondary" onClick={() => onEditar(filial)}>
+                <Pencil />
+                Editar
+              </Button>
+            )}
             <Button onClick={onFechar}>Fechar</Button>
           </>
         )

@@ -3,7 +3,7 @@
 from typing import Annotated
 
 from fastapi import Depends
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from app.core.erros import SemPermissao
@@ -13,12 +13,18 @@ from app.servicos.autenticacao import usuario_da_sessao
 
 SessaoDb = Annotated[Session, Depends(obter_sessao)]
 
-# "Authorization: Bearer <token>". auto_error=False: a mensagem de erro é nossa, em português.
-_bearer = HTTPBearer(auto_error=False, description="Token recebido em POST /api/auth/login")
+# Token no cabeçalho "Authorization: Bearer <token>".
+# OAuth2PasswordBearer faz o botão "Authorize" do /docs pedir e-mail e senha (rota /api/auth/token),
+# sem precisar copiar o token à mão. auto_error=False: a mensagem de erro é nossa, em português.
+_bearer = OAuth2PasswordBearer(
+    tokenUrl="/api/auth/token",
+    auto_error=False,
+    description="No /docs: em *username* coloque o e-mail; em *password*, a senha.",
+)
 
 
-def obter_token(credenciais: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]) -> str | None:
-    return credenciais.credentials if credenciais else None
+def obter_token(token: Annotated[str | None, Depends(_bearer)]) -> str | None:
+    return token or None
 
 
 Token = Annotated[str | None, Depends(obter_token)]

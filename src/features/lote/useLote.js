@@ -6,10 +6,10 @@ import { useServico } from '../../hooks/useServico.js'
 import { extensaoDoArquivo } from '../../models/arquivos.js'
 import { VALORES_INICIAIS_NOTA, notaFiscalSchema } from '../../schemas/notaFiscalSchema.js'
 import { ErroDeNegocio } from '../../services/api/erros.js'
-import { listarDocumentos, registrarDocumento } from '../../services/documentosService.js'
-import { gerarZipDosDocumentos } from '../../services/exportacaoService.js'
+import { listarDocumentos } from '../../services/documentosService.js'
 import { listarFiliais } from '../../services/filiaisService.js'
 import { listarFornecedores } from '../../services/fornecedoresService.js'
+import { registrarLote } from '../../services/lotesService.js'
 import { lerDocumentoFiscal } from '../../services/leituraDocumentoService.js'
 import { obterModeloNomenclatura } from '../../services/nomenclaturaService.js'
 import { baixarBlob } from '../../utils/download.js'
@@ -150,39 +150,42 @@ export function useLote() {
   async function registrarProntas() {
     if (!conferido || !prontas.length) return
     setRegistrando(true)
-    const registrados = []
-    for (const { item, dados } of prontas) {
-      try {
-        const documento = await registrarDocumento({
-          dados: {
-            ...dados,
-            chaveAcesso: item.leitura?.chaveAcesso ?? null,
-            origemDados: Object.keys(item.origens).length ? item.extensao : 'manual',
-            leituraAutomatica: Object.keys(item.origens).length ? contarOrigens(item.origens) : null,
-          },
-          arquivo: { nome: item.arquivo.name, extensao: item.extensao, tamanho: item.arquivo.size },
-          responsavel: usuario.nome,
+    try {
+      const envio = prontas.map(({ item, dados }) => ({
+        arquivo: item.arquivo,
+        dados: {
+          ...dados,
+          chaveAcesso: item.leitura?.chaveAcesso ?? null,
+          origemDados: Object.keys(item.origens).length ? item.extensao : 'manual',
+          leituraAutomatica: Object.keys(item.origens).length ? contarOrigens(item.origens) : null,
+        },
+      }))
+      const { resultados, zip: pacote } = await registrarLote(envio, usuario.nome)
+      resultados.forEach((resultado, indice) => {
+        const { item } = prontas[indice]
+        atualizarItem(item.id, {
+          resultado: resultado.documento ? { documento: resultado.documento } : { erroRegistro: resultado.erro },
         })
-        registrados.push({ documento, arquivo: item.arquivo })
-        atualizarItem(item.id, { resultado: { documento } })
-      } catch (erro) {
-        const mensagem = erro instanceof ErroDeNegocio ? erro.message : 'Erro inesperado ao registrar.'
-        atualizarItem(item.id, { resultado: { erroRegistro: mensagem } })
-      }
-    }
-    documentos.recarregar()
-
-    if (registrados.length) {
-      const pacote = await gerarZipDosDocumentos(registrados)
-      setZip(pacote)
-      baixarBlob(pacote.nome, pacote.blob)
-      toast.success(`${registrados.length} nota(s) registrada(s) e renomeada(s)`, {
-        description: `O download de ${pacote.nome} começou.`,
       })
-    } else {
-      toast.error('Nenhuma nota pôde ser registrada.')
+      documentos.recarregar()
+
+      const registradas = resultados.filter((r) => r.documento).length
+      if (pacote) {
+        setZip(pacote)
+        baixarBlob(pacote.nome, pacote.blob)
+        toast.success(`${registradas} nota(s) registrada(s) e renomeada(s)`, {
+          description: `O download de ${pacote.nome} começou.`,
+        })
+      } else {
+        toast.error('Nenhuma nota pôde ser registrada.')
+      }
+    } catch (erro) {
+      toast.error('Não foi possível registrar o lote', {
+        description: erro instanceof ErroDeNegocio ? erro.message : 'Tente novamente em instantes.',
+      })
+    } finally {
+      setRegistrando(false)
     }
-    setRegistrando(false)
   }
 
   const baixarZipNovamente = () => zip && baixarBlob(zip.nome, zip.blob)

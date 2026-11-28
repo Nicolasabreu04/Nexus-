@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
 import { X } from 'lucide-react'
+import { useAuth } from '../../hooks/useAuth.js'
 import { useServico } from '../../hooks/useServico.js'
 import { useSidebar } from '../../hooks/useSidebar.js'
+import { NAV_GRUPOS, itemVisivel } from '../../routes/navigation.js'
 import { contarDocumentosEmAberto } from '../../services/documentosService.js'
-import { NAV_GRUPOS } from '../../routes/navigation.js'
 import { cn } from '../../utils/cn.js'
 import { Logo } from '../brand/Logo.jsx'
 import { Button } from '../ui/Button.jsx'
@@ -13,6 +14,8 @@ import { UserCard } from './UserCard.jsx'
 function SidebarContent({ collapsed, onNavigate, onClose, onLogout }) {
   const emAberto = useServico(contarDocumentosEmAberto, { recarregarQuando: ['documentos'] })
   const contadores = { documentosEmAberto: emAberto.dados }
+  const acesso = useAuth()
+  const grupos = NAV_GRUPOS.map((grupo) => ({ ...grupo, itens: grupo.itens.filter((i) => itemVisivel(i, acesso)) }))
 
   return (
     <>
@@ -26,7 +29,7 @@ function SidebarContent({ collapsed, onNavigate, onClose, onLogout }) {
       </div>
 
       <nav aria-label="Menu principal" className="flex-1 space-y-5 overflow-y-auto overflow-x-hidden px-3 py-4">
-        {NAV_GRUPOS.map((grupo, index) => (
+        {grupos.map((grupo, index) => (
           <div key={grupo.titulo}>
             {collapsed ? (
               index > 0 && <div className="mx-auto mb-3 h-px w-6 bg-line" aria-hidden="true" />

@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { Button } from '../../components/ui/Button.jsx'
 import { Modal } from '../../components/ui/Modal.jsx'
 import { Skeleton } from '../../components/ui/Skeleton.jsx'
+import { useAuth } from '../../hooks/useAuth.js'
 import { useServico } from '../../hooks/useServico.js'
 import { exportarDados, obterEstatisticasDados, restaurarDadosDemonstrativos } from '../../services/sistemaService.js'
 import { baixarJson } from '../../utils/download.js'
@@ -24,6 +25,7 @@ export function DadosAplicacao({ onDadosRestaurados }) {
   const [exportando, setExportando] = useState(false)
   const [confirmando, setConfirmando] = useState(false)
   const [restaurando, setRestaurando] = useState(false)
+  const { modoServidor } = useAuth()
 
   async function exportar() {
     setExportando(true)
@@ -53,9 +55,16 @@ export function DadosAplicacao({ onDadosRestaurados }) {
       id="dados"
       icon={Database}
       titulo="Dados da aplicação"
-      descricao="Nesta versão os dados ficam no navegador. Com o backend, passarão a ficar no banco de dados."
+      descricao={
+        modoServidor
+          ? 'Os dados ficam no banco de dados do servidor, compartilhados por todos os usuários.'
+          : 'Modo offline: os dados ficam neste navegador, com dados de demonstração.'
+      }
     >
-      <LinhaConfiguracao titulo="Dados armazenados" descricao="Registros gravados neste navegador.">
+      <LinhaConfiguracao
+        titulo="Dados armazenados"
+        descricao={modoServidor ? 'Registros no banco de dados do servidor.' : 'Registros gravados neste navegador.'}
+      >
         {estatisticas.dados ? (
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             {TOTAIS.map(({ chave, rotulo }) => (
@@ -64,10 +73,12 @@ export function DadosAplicacao({ onDadosRestaurados }) {
                 <dd className="text-base font-semibold tabular-nums text-fg">{formatarNumero(estatisticas.dados[chave])}</dd>
               </div>
             ))}
-            <div className="rounded-lg bg-surface-muted px-3 py-2.5">
-              <dt className="text-xs text-fg-muted">Espaço utilizado</dt>
-              <dd className="text-base font-semibold tabular-nums text-fg">{formatarTamanho(estatisticas.dados.bytes)}</dd>
-            </div>
+            {estatisticas.dados.bytes !== null && (
+              <div className="rounded-lg bg-surface-muted px-3 py-2.5">
+                <dt className="text-xs text-fg-muted">Espaço utilizado</dt>
+                <dd className="text-base font-semibold tabular-nums text-fg">{formatarTamanho(estatisticas.dados.bytes)}</dd>
+              </div>
+            )}
           </dl>
         ) : (
           <Skeleton className="h-14" />
@@ -81,15 +92,17 @@ export function DadosAplicacao({ onDadosRestaurados }) {
         </Button>
       </LinhaConfiguracao>
 
-      <LinhaConfiguracao
-        titulo="Restaurar dados demonstrativos"
-        descricao="Apaga as notas processadas e os cadastros feitos e recria os dados de exemplo. Útil antes de uma apresentação."
-      >
-        <Button variant="danger" onClick={() => setConfirmando(true)}>
-          <RotateCcw />
-          Restaurar dados demonstrativos
-        </Button>
-      </LinhaConfiguracao>
+      {!modoServidor && (
+        <LinhaConfiguracao
+          titulo="Restaurar dados demonstrativos"
+          descricao="Apaga as notas processadas e os cadastros feitos e recria os dados de exemplo. Útil antes de uma apresentação."
+        >
+          <Button variant="danger" onClick={() => setConfirmando(true)}>
+            <RotateCcw />
+            Restaurar dados demonstrativos
+          </Button>
+        </LinhaConfiguracao>
+      )}
 
       <Modal
         open={confirmando}

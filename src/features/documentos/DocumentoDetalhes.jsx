@@ -1,5 +1,6 @@
-import { useCallback } from 'react'
-import { Check, CircleAlert, ClipboardCheck, Copy, FileText, FolderOpen, History, Send, TriangleAlert } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { Check, CircleAlert, ClipboardCheck, Copy, Download, FileText, FolderOpen, History, Send, TriangleAlert } from 'lucide-react'
+import { toast } from 'sonner'
 import { Link } from 'react-router'
 import { DepartamentoTag } from '../../components/documentos/DepartamentoTag.jsx'
 import { StatusBadge } from '../../components/documentos/StatusBadge.jsx'
@@ -12,7 +13,10 @@ import { useServico } from '../../hooks/useServico.js'
 import { DEPARTAMENTOS } from '../../models/departamentos.js'
 import { OPERACOES } from '../../models/eventos.js'
 import { FORMAS_PAGAMENTO, TIPOS_REFERENCIA } from '../../models/referencias.js'
+import { MODO_API } from '../../services/api/modo.js'
 import { listarEventosDoDocumento } from '../../services/historicoService.js'
+import { baixarArquivoDocumento } from '../../services/remoto/index.js'
+import { baixarBlob } from '../../utils/download.js'
 import { cn } from '../../utils/cn.js'
 import { descreverVencimento, formatarData, formatarDataHora, formatarTamanho } from '../../utils/formatters.js'
 import { formatarChaveAcesso } from '../../utils/leitura/chaveAcesso.js'
@@ -279,6 +283,31 @@ function AcoesDoStatus({ documento, onAcao, onEnviarConferencia, onFechar }) {
   }
 }
 
+/** Modo servidor: baixa o arquivo como está guardado (já renomeado). */
+function BaixarArquivo({ documento }) {
+  const [baixando, setBaixando] = useState(false)
+  if (!MODO_API || !documento.arquivoDisponivel) return null
+
+  async function baixar() {
+    setBaixando(true)
+    try {
+      const { blob, nome } = await baixarArquivoDocumento(documento.id)
+      baixarBlob(nome, blob)
+    } catch (erro) {
+      toast.error('Não foi possível baixar o arquivo', { description: erro.message })
+    } finally {
+      setBaixando(false)
+    }
+  }
+
+  return (
+    <Button variant="secondary" onClick={baixar} loading={baixando}>
+      {!baixando && <Download />}
+      Baixar arquivo
+    </Button>
+  )
+}
+
 /** Painel (modal) com os detalhes e a rastreabilidade de um documento. */
 export function DocumentoDetalhes({ documento, aba, onAba, onFechar, onAcao, onEnviarConferencia, filial, fornecedor }) {
   return (
@@ -298,6 +327,7 @@ export function DocumentoDetalhes({ documento, aba, onAba, onFechar, onAcao, onE
               <History className="size-4" aria-hidden="true" />
               Ver no histórico
             </Link>
+            <BaixarArquivo documento={documento} />
             <AcoesDoStatus
               documento={documento}
               onAcao={onAcao}

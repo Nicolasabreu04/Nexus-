@@ -11,6 +11,7 @@ import { Skeleton } from '../components/ui/Skeleton.jsx'
 import { DetalhesFilial } from '../features/filiais/DetalhesFilial.jsx'
 import { FormularioFilial } from '../features/filiais/FormularioFilial.jsx'
 import { TabelaFiliais } from '../features/filiais/TabelaFiliais.jsx'
+import { useAuth } from '../hooks/useAuth.js'
 import { useCadastro } from '../hooks/useCadastro.js'
 import { usePageMeta } from '../hooks/usePageMeta.js'
 import { TOTAL_FILIAIS_EMPRESA } from '../mocks/filiais.js'
@@ -65,6 +66,8 @@ function CoberturaFiliais({ cadastradas }) {
 export default function Filiais() {
   const { titulo, descricao } = usePageMeta()
   const cadastro = useCadastro(CONFIG)
+  // Perfil administrativo consulta; só o administrador cadastra, edita e desativa.
+  const { administrador } = useAuth()
   const { paginaAtual, formulario } = cadastro
 
   return (
@@ -73,10 +76,12 @@ export default function Filiais() {
         title={titulo}
         description={descricao}
         actions={
+          administrador && (
           <Button onClick={() => cadastro.abrirCriacao()}>
             <Plus />
             Adicionar Filial
           </Button>
+          )
         }
       />
 
@@ -133,9 +138,9 @@ export default function Filiais() {
           <>
             <TabelaFiliais
               filiais={paginaAtual.itens}
-              onEditar={cadastro.abrirEdicao}
+              onEditar={administrador ? cadastro.abrirEdicao : undefined}
               onDetalhes={cadastro.abrirDetalhes}
-              onAlterarStatus={cadastro.pedirAlteracaoStatus}
+              onAlterarStatus={administrador ? cadastro.pedirAlteracaoStatus : undefined}
             />
             <Paginacao
               pagina={paginaAtual.pagina}
@@ -166,10 +171,13 @@ export default function Filiais() {
       <DetalhesFilial
         filial={cadastro.detalhes}
         onFechar={cadastro.fecharDetalhes}
-        onEditar={(filial) => {
+        onEditar={
+          administrador &&
+          ((filial) => {
           cadastro.fecharDetalhes()
           cadastro.abrirEdicao(filial)
-        }}
+          })
+        }
       />
 
       <ConfirmarStatusModal

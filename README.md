@@ -40,19 +40,33 @@ Cada alteração gera uma nova versão; documentos já organizados mantêm o nom
 
 ## Como executar
 
-Requisitos: **Node.js 22.13+** e npm.
+Requisitos: **Node.js 22.13+** e npm. Para o modo servidor, também **Python 3.12+** (ver
+[`backend/README.md`](backend/README.md)).
+
+O sistema roda de dois jeitos. As telas são as mesmas; só muda de onde vêm os dados.
+
+| Modo | Comandos | Dados | Login |
+| --- | --- | --- | --- |
+| **Offline** (demonstração) | `npm run dev` | No navegador, com dados de exemplo | Não tem; acesso total |
+| **Servidor** (uso real) | `npm run api` **e**, em outro terminal, `npm run dev:api` | No banco da API, compartilhados por todos | E-mail e senha, com perfis |
 
 ```bash
 npm install        # instala as dependências
-npm run dev        # ambiente de desenvolvimento → http://localhost:5173
-npm test           # testes automatizados (Vitest)
+npm run dev        # modo offline → http://localhost:5173
+npm run api        # API (backend) → http://localhost:8000/docs
+npm run dev:api    # modo servidor → http://localhost:5173 (precisa da API no ar)
+npm test           # testes automatizados do frontend (Vitest)
+npm run api:test   # testes automatizados do backend (pytest)
 npm run lint       # análise estática (ESLint)
-npm run build      # versão de produção em dist/
-npm run preview    # serve a versão de produção → http://localhost:4173
+npm run build      # versão de produção offline em dist/ (build:api para o modo servidor)
 ```
 
+**Usuários de demonstração do modo servidor** (fictícios):
+- `admin@nexus-nf.local` / `nexus-admin-2026`, perfil administrador;
+- `mariana.costa@nexus-nf.local` / `nexus-2026`, perfil administrativo.
+
 Arquivos para testar a leitura automática (fictícios, sem valor fiscal): [`exemplos/`](exemplos/).
-Para voltar ao estado inicial: **Configurações → Dados da aplicação → Restaurar dados demonstrativos**.
+Para voltar ao estado inicial no modo offline: **Configurações → Dados da aplicação → Restaurar dados demonstrativos**.
 
 ---
 
@@ -100,22 +114,26 @@ tests/            regras/, leitura/, servicos/, componentes/
 exemplos/         XML e PDF fictícios para testar a leitura automática
 ```
 
-### Integração com o backend (planejada)
+### Integração com o backend
 
-Cada função de `src/services/` documenta o endpoint que a substituirá:
+A troca de modo acontece só na camada de serviços:
+- **Escolha do modo.** `src/services/api/modo.js` lê `VITE_API_URL`, definido em `.env.api`.
+- **Desvio para a API.** Cada função de `src/services/*Service.js` começa com
+  `if (MODO_API) return remoto.<função>(…)`. As implementações da API ficam em
+  `src/services/remoto/` e devolvem os dados no mesmo formato.
+- **Cliente HTTP.** `src/services/remoto/http.js` envia o token e converte os erros da API
+  `{mensagem, campo}` no mesmo `ErroDeNegocio` da camada simulada. Assim, os formulários
+  mostram o erro no campo certo nos dois modos. Uma sessão vencida volta para o login.
+- **Login.** `AuthProvider` faz o login, guarda a sessão e expõe `administrador`, usado para
+  esconder ações exclusivas (cadastros, contrato, layout e usuários). Quem protege de verdade
+  é o servidor (403).
+- **Proxy do Vite.** O Vite repassa `/api` para a API (`vite.config.js`), então não há CORS a
+  configurar.
 
-| Serviço | Endpoints previstos |
-|---|---|
-| Documentos | `GET /documentos` · `POST /documentos` (multipart) · `POST /documentos/{id}/enviar-conferencia` · `POST /documentos/{id}/inconsistencia` · `POST /documentos/{id}/classificar` · `GET /documentos/pendencias` |
-| Leitura | `POST /documentos/leitura` (incluindo OCR de PDFs digitalizados) |
-| Histórico | `GET /historico` · `GET /documentos/{id}/historico` |
-| Filiais | `GET/POST/PUT /filiais` · `PATCH /filiais/{id}/status` · `GET /filiais/{sigla}/uso` |
-| Fornecedores | `GET/POST/PUT /fornecedores` · `PATCH /fornecedores/{id}/status` · `GET /fornecedores/{id}/uso` · `GET /fornecedores/sem-cadastro` |
-| Configurações | `GET/PUT /configuracoes/nomenclatura` (administrador) |
-| Visão Geral / avisos | `GET /dashboard/resumo` · `GET /notificacoes` |
+**Continua no navegador nos dois modos:** a leitura automática dos arquivos. A API também lê
+XML e PDF (`POST /api/documentos/leitura`), o que fica pronto para o OCR no servidor.
 
-Ficam para o backend: persistência em banco (SQLite → PostgreSQL), **movimentação real dos arquivos**
-para as pastas, OCR, autenticação e permissões.
+---
 
 ---
 

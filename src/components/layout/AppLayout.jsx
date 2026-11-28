@@ -1,7 +1,9 @@
 import { Suspense, useState } from 'react'
-import { Outlet, ScrollRestoration } from 'react-router'
+import { Navigate, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { toast } from 'sonner'
 import { SidebarProvider } from '../../context/SidebarContext.jsx'
+import { FormularioTrocaSenha } from '../../features/conta/FormularioTrocaSenha.jsx'
+import { TrocaSenhaObrigatoria } from '../../features/conta/TrocaSenhaObrigatoria.jsx'
 import { useAuth } from '../../hooks/useAuth.js'
 import { usePageMeta } from '../../hooks/usePageMeta.js'
 import { usePreferencias } from '../../hooks/usePreferencias.js'
@@ -13,18 +15,25 @@ import { PageSkeleton } from './PageSkeleton.jsx'
 
 /** Estrutura administrativa: sidebar + header + conteúdo da rota atual. */
 export function AppLayout() {
-  const { sair } = useAuth()
+  const { sair, autenticado, usuario, modoServidor } = useAuth()
   const { titulo } = usePageMeta()
   const { preferencias } = usePreferencias()
+  const location = useLocation()
   const { nomeSistema } = preferencias
   const [confirmandoSaida, setConfirmandoSaida] = useState(false)
+  const [trocandoSenha, setTrocandoSenha] = useState(false)
+
+  // Modo servidor sem login: vai para a tela de login e volta para cá depois de entrar.
+  if (!autenticado) return <Navigate to="/login" replace state={{ de: location.pathname + location.search }} />
 
   async function confirmarSaida() {
     setConfirmandoSaida(false)
     await sair()
-    toast.info('Sessão encerrada.', {
-      description: 'Ambiente de demonstração: o login será implementado junto com o backend.',
-    })
+    if (!modoServidor) {
+      toast.info('Ambiente de demonstração (modo offline): não há login.', {
+        description: 'Rode o sistema com o servidor (npm run dev:api) para usar login e perfis.',
+      })
+    }
   }
 
   return (
@@ -42,12 +51,16 @@ export function AppLayout() {
         <Sidebar onLogout={() => setConfirmandoSaida(true)} />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <Header onLogout={() => setConfirmandoSaida(true)} />
+          <Header onLogout={() => setConfirmandoSaida(true)} onTrocarSenha={() => setTrocandoSenha(true)} />
           <main id="conteudo" className="mx-auto w-full max-w-[1400px] flex-1 animate-fade-in px-4 py-6 sm:px-6 lg:px-8">
             {/* A chave recria a página quando o formato de data muda, para reexibir todas as datas. */}
-            <Suspense key={preferencias.formatoData} fallback={<PageSkeleton />}>
-              <Outlet />
-            </Suspense>
+            {usuario.deveTrocarSenha ? (
+              <TrocaSenhaObrigatoria />
+            ) : (
+              <Suspense key={preferencias.formatoData} fallback={<PageSkeleton />}>
+                <Outlet />
+              </Suspense>
+            )}
           </main>
         </div>
       </div>
@@ -69,6 +82,26 @@ export function AppLayout() {
           </>
         }
       />
+
+      <Modal
+        open={trocandoSenha}
+        onClose={() => setTrocandoSenha(false)}
+        size="sm"
+        title="Alterar senha"
+        description="Os outros computadores em que você estiver conectado serão desconectados."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setTrocandoSenha(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" form="troca-senha">
+              Salvar nova senha
+            </Button>
+          </>
+        }
+      >
+        {trocandoSenha && <FormularioTrocaSenha id="troca-senha" onConcluir={() => setTrocandoSenha(false)} />}
+      </Modal>
 
       <ScrollRestoration />
     </SidebarProvider>
