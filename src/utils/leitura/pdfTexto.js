@@ -11,7 +11,9 @@ GlobalWorkerOptions.workerSrc = urlDoWorker
  * @returns {Promise<string>}
  */
 export async function extrairTextoPdf(arquivo, { maximoDePaginas = 3 } = {}) {
-  const pdf = await getDocument({ data: new Uint8Array(await arquivo.arrayBuffer()) }).promise
+  // No pdf.js 6, quem libera a memória é a tarefa de carregamento (o documento não tem mais destroy()).
+  const tarefa = getDocument({ data: new Uint8Array(await arquivo.arrayBuffer()) })
+  const pdf = await tarefa.promise
   try {
     const linhas = []
     for (let numero = 1; numero <= Math.min(pdf.numPages, maximoDePaginas); numero++) {
@@ -30,6 +32,6 @@ export async function extrairTextoPdf(arquivo, { maximoDePaginas = 3 } = {}) {
     }
     return linhas.join('\n')
   } finally {
-    await pdf.destroy()
+    await tarefa.destroy()
   }
 }

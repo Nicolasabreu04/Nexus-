@@ -39,6 +39,13 @@ function Conteudo({ fornecedor }) {
             <span className="font-sans font-normal text-fg-subtle">Não cadastrado</span>
           )}
         </Item>
+        <Item rotulo="Contrato" mono>
+          {fornecedor.numeroContrato ? (
+            `CTT${fornecedor.numeroContrato}`
+          ) : (
+            <span className="font-sans font-normal text-fg-subtle">Sem contrato — referência digitada na conferência</span>
+          )}
+        </Item>
         <Item rotulo="Identificação automática">
           {fornecedor.cnpj ? 'Pelo CNPJ do emitente e pelo nome' : 'Somente pelo nome (cadastre o CNPJ)'}
         </Item>

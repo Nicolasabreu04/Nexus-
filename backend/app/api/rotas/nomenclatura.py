@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from app.api.dependencias import SessaoDb, UsuarioAtual
+from app.api.dependencias import SOMENTE_ADMINISTRADOR, SessaoDb, UsuarioAtual
 from app.core.erros import RespostaErro
 from app.esquemas.nomenclatura import LayoutEntrada, LayoutSaida, OpcoesLayout, PreviaEntrada, PreviaSaida
 from app.servicos import nomenclatura
@@ -19,15 +19,16 @@ def obter(sessao: SessaoDb) -> LayoutSaida:
 
 @router.put(
     "/configuracoes/nomenclatura",
+    dependencies=SOMENTE_ADMINISTRADOR,
     summary="Salva um novo layout (cria uma nova versão)",
     responses={**ERRO_VALIDACAO, 409: {"model": RespostaErro, "description": "Outra pessoa salvou ao mesmo tempo"}},
 )
 def salvar(dados: LayoutEntrada, sessao: SessaoDb, usuario: UsuarioAtual) -> LayoutSaida:
     """Vale para as notas processadas a partir de agora. Os documentos já renomeados mantêm o nome.
 
-    Na etapa B6, só o perfil **administrador** poderá usar esta rota.
+    Somente o perfil **administrador**.
     """
-    return nomenclatura.salvar_layout(sessao, dados, usuario)
+    return nomenclatura.salvar_layout(sessao, dados, usuario.nome)
 
 
 @router.get("/configuracoes/nomenclatura/versoes", summary="Histórico de versões do layout")

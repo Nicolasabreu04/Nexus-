@@ -1,25 +1,42 @@
-"""Dependências reutilizadas pelas rotas."""
+"""Dependências reutilizadas pelas rotas: banco, usuário logado e permissões."""
 
 from typing import Annotated
 
-from fastapi import Depends, Header
+from fastapi import Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.erros import SemPermissao
 from app.db.sessao import obter_sessao
+from app.modelos import Usuario
+from app.servicos.autenticacao import usuario_da_sessao
 
 SessaoDb = Annotated[Session, Depends(obter_sessao)]
 
-
-def obter_usuario_atual(
-    x_usuario: Annotated[str | None, Header(description="Nome de quem está operando (provisório até o login)")] = None,
-) -> str:
-    """Quem está fazendo a operação, para registrar em "atualizado por" e no histórico.
-
-    PROVISÓRIO: até a etapa B6 (login), o nome vem do cabeçalho ``X-Usuario``, enviado
-    pelo frontend, e não há verificação. Na B6 esta função passa a ler o usuário do
-    token de acesso, e as rotas que a usam não precisam mudar.
-    """
-    return (x_usuario or "").strip() or "Sistema"
+# "Authorization: Bearer <token>". auto_error=False: a mensagem de erro é nossa, em português.
+_bearer = HTTPBearer(auto_error=False, description="Token recebido em POST /api/auth/login")
 
 
-UsuarioAtual = Annotated[str, Depends(obter_usuario_atual)]
+def obter_token(credenciais: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]) -> str | None:
+    return credenciais.credentials if credenciais else None
+
+
+Token = Annotated[str | None, Depends(obter_token)]
+
+
+def obter_usuario_atual(sessao: SessaoDb, token: Token) -> Usuario:
+    """Quem está fazendo a operação (registrado em "responsável" e no histórico)."""
+    return usuario_da_sessao(sessao, token)
+
+
+UsuarioAtual = Annotated[Usuario, Depends(obter_usuario_atual)]
+
+
+def exigir_administrador(usuario: UsuarioAtual) -> Usuario:
+    if not usuario.administrador:
+        raise SemPermissao("Somente o administrador pode fazer esta alteração.")
+    return usuario
+
+
+Administrador = Annotated[Usuario, Depends(exigir_administrador)]
+SOMENTE_ADMINISTRADOR = [Depends(exigir_administrador)]

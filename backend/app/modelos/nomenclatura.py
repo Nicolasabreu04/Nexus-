@@ -1,10 +1,11 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, Integer, String
+from sqlalchemy import JSON, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.sessao import Base
 from app.modelos.comum import agora
+from app.modelos.tipos import DataHoraUTC
 from app.regras.nomenclatura import Layout
 
 
@@ -23,7 +24,7 @@ class ModeloNomenclatura(Base):
     separador: Mapped[str] = mapped_column(String(1))
     prefixo_nf: Mapped[str] = mapped_column(String(5))
     formato_vencimento: Mapped[str] = mapped_column(String(10))
-    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+    criado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora)
     criado_por: Mapped[str | None] = mapped_column(String(120))
 
     def como_layout(self) -> Layout:

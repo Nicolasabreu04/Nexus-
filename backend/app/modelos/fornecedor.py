@@ -18,4 +18,7 @@ class Fornecedor(ComDatas, Base):
     nome: Mapped[str] = mapped_column(String(120))
     nome_padronizado: Mapped[str] = mapped_column(String(20), unique=True)
     cnpj: Mapped[str | None] = mapped_column(String(14), unique=True)
+    # Contrato do fornecedor: quando cadastrado, entra como referência (CTT) das notas lidas.
+    # Sem contrato, a referência fica em branco para ser digitada na conferência.
+    numero_contrato: Mapped[str | None] = mapped_column(String(12))
     ativo: Mapped[bool] = mapped_column(Boolean, default=True)

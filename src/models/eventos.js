@@ -91,7 +91,7 @@ export function eventosDoDocumento(documento, { responsavelPadrao, agora = new D
         resultado: 'sucesso',
         detalhe:
           `${camposLidos} ${camposLidos === 1 ? 'campo lido' : 'campos lidos'} do ${formato}` +
-          (camposSugeridos ? `, ${camposSugeridos} sugerido(s) pelo histórico` : '') +
+          (camposSugeridos ? `, ${camposSugeridos} sugerido(s) pelo histórico ou cadastro` : '') +
           '; dados conferidos pelo usuário',
       }),
     )

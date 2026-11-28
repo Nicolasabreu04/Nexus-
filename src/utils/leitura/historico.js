@@ -5,9 +5,11 @@
  *
  * Regras (simples e explicáveis):
  *  - departamento: o mais frequente entre as notas do fornecedor;
- *  - tipo de referência e pagamento: os da nota mais recente;
- *  - número do contrato: repetido apenas se a nota mais recente for de contrato (CTT);
+ *  - pagamento: o da nota mais recente;
  *  - filial: sugerida apenas se as últimas notas foram todas para a mesma filial.
+ *
+ * A referência (OC/contrato) NÃO é sugerida aqui: vem só do contrato cadastrado no
+ * fornecedor (ver preenchimento.js); sem contrato, o usuário digita na conferência.
  */
 
 const JANELA_FILIAL = 5
@@ -38,8 +40,6 @@ export function sugerirPeloHistorico(documentos, nomePadronizado) {
     sugestoes: {
       filial: filialUnica ? ultimo.filial : null,
       departamento: maisFrequente(anteriores.map((d) => d.departamento)),
-      tipoReferencia: ultimo.tipoReferencia,
-      numeroReferencia: ultimo.tipoReferencia === 'CTT' ? ultimo.numeroReferencia : null,
       pagamento: ultimo.pagamento,
     },
     base: { numeroNf: ultimo.numeroNf, recebidoEm: ultimo.recebidoEm, total: anteriores.length },

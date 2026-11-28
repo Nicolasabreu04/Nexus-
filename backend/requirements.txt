@@ -5,6 +5,10 @@ pydantic==2.14.3
 pydantic-settings==2.16.2
 sqlalchemy==2.1.8
 alembic==1.20.1
+python-multipart==0.0.33   # recebimento de arquivos (multipart/form-data)
+tzdata==2026.6             # fusos horários (o Windows não traz a base IANA)
+pypdf==7.0.1               # texto dos PDFs (DANFE)
+defusedxml==0.7.1          # leitura segura de XML (bloqueia XML malicioso)
 
 # Dependências indiretas fixadas (só versões publicadas há pelo menos duas semanas)
 starlette==1.10.0

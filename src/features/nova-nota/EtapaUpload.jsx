@@ -1,4 +1,5 @@
-import { ArrowRight, ScanText } from 'lucide-react'
+import { ArrowRight, FolderInput, ScanText } from 'lucide-react'
+import { Link } from 'react-router'
 import { FilePreview } from '../../components/forms/FilePreview.jsx'
 import { UploadDropzone } from '../../components/forms/UploadDropzone.jsx'
 import { Button } from '../../components/ui/Button.jsx'
@@ -30,7 +31,16 @@ export function EtapaUpload({ arquivo, lendo, onSelecionar, onRemover, onContinu
             </div>
           </>
         ) : (
-          <UploadDropzone onSelecionar={onSelecionar} />
+          <>
+            <UploadDropzone onSelecionar={onSelecionar} />
+            <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-[13px] text-fg-muted">
+              <FolderInput className="size-4 shrink-0" aria-hidden="true" />
+              Tem várias notas?
+              <Link to="/lote" className="font-medium text-primary hover:underline">
+                Envie todas de uma vez em Notas em lote
+              </Link>
+            </p>
+          </>
         )}
 
         <p className="rounded-md bg-surface-muted px-3.5 py-2.5 text-xs leading-relaxed text-fg-muted">

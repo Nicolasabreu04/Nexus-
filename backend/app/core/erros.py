@@ -43,6 +43,22 @@ class NaoEncontrado(ErroDeNegocio):
     status_http = status.HTTP_404_NOT_FOUND
 
 
+class NaoAutenticado(ErroDeNegocio):
+    """Sem login, ou com sessão expirada/encerrada."""
+
+    status_http = status.HTTP_401_UNAUTHORIZED
+
+
+class SemPermissao(ErroDeNegocio):
+    """Logado, mas o perfil não permite a ação (ex.: administrativo alterando o layout)."""
+
+    status_http = status.HTTP_403_FORBIDDEN
+
+
+class MuitasTentativas(ErroDeNegocio):
+    status_http = status.HTTP_429_TOO_MANY_REQUESTS
+
+
 # Mensagens padrão do Pydantic (em inglês) para os casos mais comuns.
 _TRADUCOES = {
     "missing": "Campo obrigatório.",
@@ -55,7 +71,7 @@ _TRADUCOES = {
 }
 
 
-def _mensagem_validacao(erro: dict) -> str:
+def mensagem_validacao(erro: dict) -> str:
     return _TRADUCOES.get(erro["type"], erro["msg"])
 
 
@@ -67,12 +83,15 @@ def _resposta(status_http: int, mensagem: str, campo: str | None = None, **extra
 def registrar_tratadores_de_erro(app: FastAPI) -> None:
     @app.exception_handler(ErroDeNegocio)
     async def tratar_erro_de_negocio(_: Request, erro: ErroDeNegocio) -> JSONResponse:
-        return _resposta(erro.status_http, erro.mensagem, erro.campo)
+        resposta = _resposta(erro.status_http, erro.mensagem, erro.campo)
+        if isinstance(erro, NaoAutenticado):
+            resposta.headers["WWW-Authenticate"] = "Bearer"
+        return resposta
 
     @app.exception_handler(RequestValidationError)
     async def tratar_validacao(_: Request, erro: RequestValidationError) -> JSONResponse:
         detalhes = [
-            {"campo": ".".join(str(parte) for parte in e["loc"] if parte != "body"), "mensagem": _mensagem_validacao(e)}
+            {"campo": ".".join(str(parte) for parte in e["loc"] if parte != "body"), "mensagem": mensagem_validacao(e)}
             for e in erro.errors()
         ]
         primeiro = detalhes[0] if detalhes else {"campo": None, "mensagem": "Dados inválidos."}

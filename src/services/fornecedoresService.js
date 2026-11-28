@@ -23,6 +23,7 @@ function normalizar(dados) {
     nome: dados.nome.trim(),
     nomePadronizado: dados.nomePadronizado.trim().toUpperCase(),
     cnpj: normalizarCnpj(dados.cnpj) || null,
+    numeroContrato: dados.numeroContrato?.trim() || null,
   }
 }
 

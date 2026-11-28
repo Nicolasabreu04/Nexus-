@@ -6,7 +6,10 @@ import { cn } from '../../utils/cn.js'
 import { formatarData, formatarNumero } from '../../utils/formatters.js'
 import { mascararCnpj } from '../../utils/masks.js'
 
-const COLUNAS = ['Nome do fornecedor', 'Nome padronizado', 'CNPJ', 'Documentos', 'Último documento', 'Status']
+const COLUNAS = ['Nome do fornecedor', 'Nome padronizado', 'CNPJ', 'Contrato', 'Documentos', 'Último documento', 'Status']
+
+const contrato = (numero) =>
+  numero ? <span className="font-mono text-[12.5px]">CTT{numero}</span> : <span className="text-fg-subtle">—</span>
 
 function AcoesFornecedor({ fornecedor, onEditar, onDetalhes, onAlterarStatus }) {
   return (
@@ -67,6 +70,7 @@ export function TabelaFornecedores({ fornecedores, ...acoes }) {
                 {formatarNumero(fornecedor.totalDocumentos)} documentos
               </p>
               <p className="mt-1 font-mono text-xs">{cnpjOuAviso(fornecedor.cnpj)}</p>
+              {fornecedor.numeroContrato && <p className="mt-1 text-xs">Contrato {contrato(fornecedor.numeroContrato)}</p>}
               <div className="mt-2">
                 <StatusCadastroBadge ativo={fornecedor.ativo} />
               </div>
@@ -77,7 +81,7 @@ export function TabelaFornecedores({ fornecedores, ...acoes }) {
       </ul>
 
       <div className="relative hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[780px] text-[13px]">
+        <table className="w-full min-w-[880px] text-[13px]">
           <thead>
             <tr className="border-b border-line bg-surface-muted/50 text-left text-xs text-fg-muted">
               {COLUNAS.map((coluna) => (
@@ -106,6 +110,7 @@ export function TabelaFornecedores({ fornecedores, ...acoes }) {
                   <Padronizado nome={fornecedor.nomePadronizado} />
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 font-mono text-[12.5px]">{cnpjOuAviso(fornecedor.cnpj)}</td>
+                <td className="whitespace-nowrap px-4 py-3">{contrato(fornecedor.numeroContrato)}</td>
                 <td className="px-4 py-3 tabular-nums">{formatarNumero(fornecedor.totalDocumentos)}</td>
                 <td className="px-4 py-3 tabular-nums text-fg-muted">
                   {fornecedor.ultimoDocumentoEm ? formatarData(fornecedor.ultimoDocumentoEm) : '—'}

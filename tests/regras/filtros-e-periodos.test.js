@@ -109,11 +109,10 @@ describe('histórico', () => {
       { fornecedor: 'ENEL', nomeFinal: 'x', recebidoEm: '2026-11-01', filial: 'SEDE', departamento: 'ADM', tipoReferencia: 'CTT', numeroReferencia: '12345', pagamento: 'DB', numeroNf: '1' },
       { fornecedor: 'ENEL', nomeFinal: 'x', recebidoEm: '2026-10-01', filial: 'SEDE', departamento: 'ADM', tipoReferencia: 'CTT', numeroReferencia: '12345', pagamento: 'DB', numeroNf: '2' },
     ]
+    // A referência (OC/contrato) não é sugerida pelo histórico: vem só do contrato cadastrado no fornecedor.
     expect(sugerirPeloHistorico(anteriores, 'ENEL').sugestoes).toEqual({
       filial: 'SEDE',
       departamento: 'ADM',
-      tipoReferencia: 'CTT',
-      numeroReferencia: '12345',
       pagamento: 'DB',
     })
     expect(sugerirPeloHistorico(anteriores, 'FRAPORT')).toBeNull()

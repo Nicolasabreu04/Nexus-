@@ -38,6 +38,45 @@ Com a API no ar, acesse:
 
 Para rodar o frontend e a API ao mesmo tempo, abra **dois terminais**: um com `npm run dev` e outro com `npm run api`.
 
+## Login e perfis
+
+Sem login, só respondem `GET /api/saude` e `POST /api/auth/login`. O login devolve um
+**token**, que vai em todas as outras chamadas no cabeçalho `Authorization: Bearer <token>`.
+No `/docs`, faça o login em **Login → POST /api/auth/login**, copie o `token`, clique em
+**Authorize** (cadeado, no topo) e cole.
+
+| Perfil | Pode |
+| --- | --- |
+| **administrador** | Tudo, inclusive cadastrar e alterar filiais e fornecedores (com o **contrato**), mudar o layout de renomeação e gerenciar usuários |
+| **administrativo** | Registrar notas e lotes, ler documentos, conferir, classificar, baixar ZIPs e consultar tudo |
+
+**Usuários de demonstração.** São criados só com `DADOS_DEMONSTRATIVOS=true` e são fictícios:
+
+| E-mail | Senha | Perfil |
+| --- | --- | --- |
+| `admin@nexus-nf.local` | `nexus-admin-2026` | administrador |
+| `mariana.costa@nexus-nf.local` | `nexus-2026` | administrativo |
+
+**Uso real.** Coloque `DADOS_DEMONSTRATIVOS=false` e defina `ADMIN_EMAIL` e `ADMIN_SENHA` no
+`.env` antes de subir a API pela primeira vez. Esse administrador troca a senha no primeiro
+acesso e cadastra os demais usuários.
+
+**Segurança:**
+- **Senhas.** São guardadas com `scrypt` e um sal aleatório por senha. Precisam ter 8 ou mais
+  caracteres, com letras e números.
+- **Token.** O banco guarda só o hash SHA-256 do token. Quem lê o banco não consegue entrar
+  no sistema.
+- **Login errado.** A mensagem é sempre "E-mail ou senha incorretos.", que não revela se o
+  e-mail existe. Após 5 erros seguidos, a conta fica bloqueada por 15 minutos.
+- **Validade da sessão.** A sessão vale 10 horas. Sair do sistema, desativar o usuário ou
+  redefinir a senha corta o acesso na hora.
+- **Troca de senha.** Ao trocar a própria senha, as sessões abertas em outros computadores
+  são encerradas. Uma senha definida pelo administrador obriga a troca no próximo acesso.
+- **Administrador.** O sistema nunca fica sem um administrador ativo, e ninguém desativa o
+  próprio usuário.
+- **Responsável.** Quem aparece como responsável nos documentos e no histórico é sempre o
+  usuário logado, e não um nome enviado pela tela.
+
 ## Rotas disponíveis
 
 | Método e caminho | O que faz |
@@ -55,10 +94,86 @@ Para rodar o frontend e a API ao mesmo tempo, abra **dois terminais**: um com `n
 | `GET /api/configuracoes/nomenclatura/opcoes` | Partes, separadores e formatos de data disponíveis para o editor |
 | `POST /api/nomenclatura/previa` | Monta o nome a partir dos dados da nota. Aceita um `layout` para testar antes de salvar |
 | `GET /api/dominios` | Departamentos, tipos de referência, formas de pagamento e UFs |
+| `GET /api/documentos` | Lista com os mesmos filtros da tela (`q`, `filial`, `status=pendente,em_conferencia`, `periodo`, `vencimento=proximo`, `ordem`…) e paginação (`pagina`, `porPagina`) |
+| `POST /api/documentos` | Registra uma nota conferida: `arquivo` (PDF/XML) e `dados` (JSON) em multipart. O arquivo é renomeado e guardado em `DOCUMENTOS/{ÁREA}/{FILIAL}/` |
+| `GET /api/documentos/{id}` · `/arquivo` · `/historico` | Consulta o documento, baixa o arquivo renomeado e mostra a linha do tempo |
+| `POST /api/documentos/{id}/enviar-conferencia` · `/inconsistencia` · `/classificar` | Ciclo de vida. Classificar renomeia e move o arquivo para a pasta certa |
+| `GET /api/documentos/pendencias` | Quantos documentos exigem ação (contador do menu) |
+| `POST /api/documentos/zip` | ZIP com os arquivos renomeados dos documentos escolhidos (`{"ids": [...]}`) |
+| `POST /api/lotes` | **Várias notas de uma vez:** `arquivos` (vários) e `dados` (lista JSON na mesma ordem). Cada nota é aceita ou recusada de forma independente |
+| `GET /api/lotes/{id}` · `/zip` | Consulta o lote e baixa o ZIP (`?estrutura=pastas`, o padrão, ou `?estrutura=plana`) |
+| `GET /api/historico` | Eventos de processamento, com filtros, paginação e resumo |
+| `GET /api/filiais/{id}/uso` · `/api/fornecedores/{id}/uso` · `/api/fornecedores/sem-cadastro` | Uso dos cadastros nos documentos |
 
-**Quem fez a alteração (provisório):** até o login (etapa B6), o frontend informa o nome de
-quem está operando no cabeçalho `X-Usuario`, que não é verificado. Na B6 o nome passa a vir
-do usuário autenticado, sem mudar as rotas.
+### Visão Geral e notificações
+
+- **Painel.** É calculado na hora a partir dos documentos: registrar uma nota já muda os
+  números.
+- **Recebidas e processadas.** Os números do mês atual são comparados com o **mesmo
+  intervalo do mês anterior**, por exemplo de 1 a 28/11 contra 1 a 28/10. Assim a comparação
+  é justa no meio do mês.
+- **Pendentes e vencimento próximo.** São comparados com a situação de **7 dias atrás**,
+  reconstruída pelas datas de recebimento e de processamento. Não são números de exemplo.
+- **Notificações.** São as mesmas regras da tela:
+  - uma notificação com o total de notas aguardando conferência;
+  - uma por nota com inconsistência;
+  - uma por nota que vence nos próximos 3 dias.
+- **Leitura das notificações.** Fica guardada **por usuário**: o que um leu continua novo
+  para o outro. Se a situação muda (por exemplo, chega mais uma nota para conferir), a
+  notificação volta a aparecer como não lida.
+
+### Leitura automática (`POST /api/documentos/leitura` e `POST /api/lotes/leitura`)
+
+O servidor lê o arquivo e devolve uma **sugestão** de preenchimento, sem gravar nada. O
+usuário confere e só então registra.
+
+1. **Lê o arquivo.**
+   - **XML** (NF-e, NFC-e, NF3e, NFS-e): dados exatos, lidos com `defusedxml`, que recusa XML malicioso.
+   - **PDF**: dados localizados pelos rótulos do DANFE no texto extraído pelo `pypdf`. Por isso a leitura é aproximada.
+2. **Identifica os cadastros.** O fornecedor é encontrado pelo CNPJ do emitente ou, sem ele,
+   pelo nome. A filial é encontrada pelo CNPJ do destinatário.
+3. **Completa com o histórico do mesmo fornecedor** o que a nota não traz:
+   - departamento: o mais frequente;
+   - referência e pagamento: os da nota mais recente;
+   - filial: só se as últimas 5 notas foram para a mesma.
+4. **Explica e avisa.** A resposta também traz:
+   - `origens`: de onde veio cada campo (`documento` ou `historico`);
+   - `previa`: o nome que o arquivo terá;
+   - `duplicidade`: se a nota já foi registrada ou se aparece repetida no mesmo lote.
+
+As regras são as mesmas do frontend (`src/utils/leitura`), e os testes repetem os mesmos casos.
+
+**Fluxo do lote:**
+1. `POST /api/lotes/leitura` lê todos os arquivos e devolve a lista para conferência.
+2. `POST /api/lotes` registra as notas conferidas.
+3. `GET /api/lotes/{id}/zip` baixa os arquivos renomeados.
+
+**PDF digitalizado (imagem):** sem texto selecionável, a resposta avisa para preencher à mão.
+O OCR (reconhecer texto em imagem) depende do programa Tesseract instalado no servidor, e ainda
+não está ativado.
+
+### Arquivos e ZIP
+
+- **Armazenamento.** As notas ficam em `PASTA_ARQUIVOS` (padrão `backend/armazenamento/`),
+  já renomeadas, na estrutura `DOCUMENTOS/{ÁREA}/{FILIAL}/`. O banco guarda só o caminho
+  relativo, então a pasta pode ir para outro disco ou servidor mudando apenas a configuração.
+- **Validação do arquivo.** Só entram PDF ou XML de até 10 MB (`TAMANHO_MAXIMO_ARQUIVO_MB`).
+  O conteúdo também é conferido: um arquivo qualquer renomeado para `.pdf` é recusado.
+- **Arquivo repetido.** O mesmo arquivo não entra duas vezes, mesmo com outro nome. Isso é
+  verificado pela "impressão digital" (hash SHA-256) do conteúdo.
+- **O ZIP traz um `indice.csv`**, que abre direto no Excel, com nome original, nome novo,
+  NF, fornecedor, filial, vencimento e status de cada nota.
+- **Documentos demonstrativos não têm arquivo físico.** Eles aparecem com
+  `arquivoDisponivel: false` e, no índice do ZIP, como "Sem arquivo".
+- **Para usar só com dados reais**, defina `DADOS_DEMONSTRATIVOS=false` no `.env` antes de
+  subir a API pela primeira vez. Se ela já tiver subido, apague `dados/` e `armazenamento/`.
+- **Datas e horas** são gravadas em UTC e voltam com fuso (`…Z`). "Hoje", "este mês" e
+  "vence em 7 dias" seguem o fuso da empresa (`FUSO_HORARIO`, padrão `America/Sao_Paulo`).
+
+| `GET /api/dashboard/resumo` | Visão Geral: indicadores com comparativo, gráfico dos últimos 6 meses, departamentos, pendências e atividades recentes |
+| `GET /api/notificacoes` · `POST /api/notificacoes/lidas` · `POST /api/notificacoes/lidas/todas` | Notificações calculadas a partir dos documentos, com leitura guardada por usuário |
+| `POST /api/auth/login` · `GET /api/auth/eu` · `POST /api/auth/logout` · `PUT /api/auth/senha` | Login, usuário logado, saída e troca da própria senha |
+| `GET/POST /api/usuarios` · `PUT /api/usuarios/{id}` · `PATCH /api/usuarios/{id}/status` | Cadastro de usuários (somente administrador) |
 
 **Mesmos nomes do frontend:** a regra de nomenclatura do Python (`app/regras/nomenclatura.py`)
 reproduz a do frontend (`src/utils/nomenclatura.js`). Os testes repetem os mesmos casos, e uma

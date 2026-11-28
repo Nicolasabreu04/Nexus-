@@ -13,63 +13,20 @@ import { listarFiliais } from '../../services/filiaisService.js'
 import { listarFornecedores } from '../../services/fornecedoresService.js'
 import { lerDocumentoFiscal } from '../../services/leituraDocumentoService.js'
 import { obterModeloNomenclatura } from '../../services/nomenclaturaService.js'
-import { brParaIso } from '../../utils/datas.js'
 import { decomporChaveAcesso } from '../../utils/leitura/chaveAcesso.js'
-import { sugerirPeloHistorico } from '../../utils/leitura/historico.js'
-import { normalizarCnpj, somenteDigitos } from '../../utils/masks.js'
 import {
-  juntarSegmentos,
-  montarPastaDestino,
-  montarSegmentosNomenclatura,
-  normalizarSegmento,
-  padronizarFornecedor,
-} from '../../utils/nomenclatura.js'
+  buscarPorCnpj,
+  contarOrigens,
+  montarPreenchimento,
+  paraDadosDaNota,
+  referenciaDoCadastro,
+} from '../../utils/leitura/preenchimento.js'
+import { normalizarCnpj, somenteDigitos } from '../../utils/masks.js'
+import { juntarSegmentos, montarPastaDestino, montarSegmentosNomenclatura, padronizarFornecedor } from '../../utils/nomenclatura.js'
 import { validarCnpj } from '../../utils/validators.js'
 
-/** Converte os valores do formulário (texto) para o formato usado na nomenclatura e no registro. */
-function paraDadosDaNota(valores, nomePadronizado) {
-  return {
-    cnpjEmitente: normalizarCnpj(valores.cnpjEmitente) || null,
-    cnpjDestinatario: normalizarCnpj(valores.cnpjDestinatario) || null,
-    numeroNf: somenteDigitos(valores.numeroNf),
-    filial: valores.filial,
-    fornecedor: nomePadronizado,
-    departamento: valores.departamento,
-    tipoReferencia: valores.tipoReferencia,
-    numeroReferencia: somenteDigitos(valores.numeroReferencia),
-    pagamento: valores.pagamento,
-    dataEmissao: brParaIso(valores.dataEmissao),
-    vencimento: brParaIso(valores.vencimento),
-  }
-}
-
-/** Procura um cadastro (filial ou fornecedor) pelo CNPJ. */
-function buscarPorCnpj(lista, cnpj) {
-  if (!cnpj) return null
-  const normalizado = normalizarCnpj(cnpj)
-  return lista?.find((item) => item.cnpj && normalizarCnpj(item.cnpj) === normalizado) ?? null
-}
-
-/**
- * Procura um fornecedor cadastrado pelos nomes lidos da nota (fantasia, razão social).
- * Aceita o nome exato ou um nome que comece pelo nome padronizado do cadastro
- * ('FRAPORT BRASIL S.A.' → FRAPORT).
- */
-function buscarFornecedorPorNome(lista, nomes) {
-  for (const nome of nomes) {
-    const normalizado = normalizarSegmento(nome)
-    const encontrado = lista?.find(
-      (f) =>
-        f.ativo &&
-        (normalizarSegmento(f.nome) === normalizado || normalizado.startsWith(f.nomePadronizado)),
-    )
-    if (encontrado) return encontrado
-  }
-  return null
-}
-
 /** Compara o que foi digitado com o que está gravado na chave de acesso. */
-function verificarDivergencias(chaveAcesso, valores) {
+export function verificarDivergencias(chaveAcesso, valores) {
   if (!chaveAcesso) return []
   const chave = decomporChaveAcesso(chaveAcesso)
   const divergencias = []
@@ -142,7 +99,14 @@ export function useNovaNota() {
       if (!validarCnpj(cnpj)) return setIdentificacao((atual) => ({ ...atual, emitente: undefined }))
       const encontrado = buscarPorCnpj(fornecedores.dados, cnpj)
       setIdentificacao((atual) => ({ ...atual, emitente: encontrado }))
-      if (encontrado) form.setValue('fornecedor', encontrado.nome, { shouldValidate: true, shouldDirty: true })
+      if (!encontrado) return
+      form.setValue('fornecedor', encontrado.nome, { shouldValidate: true, shouldDirty: true })
+      // Fornecedor com contrato cadastrado: a referência vem do cadastro.
+      const contrato = referenciaDoCadastro(encontrado)
+      if (contrato && !form.getValues('numeroReferencia')) {
+        form.setValue('tipoReferencia', contrato.tipoReferencia, { shouldDirty: true })
+        form.setValue('numeroReferencia', contrato.numeroReferencia, { shouldValidate: true, shouldDirty: true })
+      }
     },
     [fornecedores.dados, form],
   )
@@ -164,29 +128,10 @@ export function useNovaNota() {
    * Cada valor automático é registrado em `origens` para ser destacado na tela.
    */
   function aplicarLeitura(resultado) {
-    const campos = { ...resultado.campos }
-    const origens = {}
-
-    const fornecedorPorCnpj = buscarPorCnpj(fornecedores.dados, campos.cnpjEmitente)
-    const fornecedor = fornecedorPorCnpj ?? buscarFornecedorPorNome(fornecedores.dados, resultado.nomesFornecedor)
-    if (fornecedor) campos.fornecedor = fornecedor.nome
-
-    const filialPorCnpj = buscarPorCnpj(filiais.dados, campos.cnpjDestinatario)
-    if (filialPorCnpj) campos.filial = filialPorCnpj.sigla
-
-    for (const [campo, valor] of Object.entries(campos)) {
-      if (valor) origens[campo] = { origem: 'documento', valor }
-    }
-
-    const fornecedorNomenclatura = padronizarFornecedor(campos.fornecedor, fornecedores.dados ?? []).nomePadronizado
-    const historico = sugerirPeloHistorico(documentos.dados ?? [], fornecedorNomenclatura)
-    for (const [campo, valor] of Object.entries(historico?.sugestoes ?? {})) {
-      if (!valor || campos[campo]) continue
-      // Número de contrato só faz sentido se a referência atual também for contrato.
-      if (campo === 'numeroReferencia' && campos.tipoReferencia !== 'CTT') continue
-      campos[campo] = valor
-      origens[campo] = { origem: 'historico', valor }
-    }
+    const { campos, origens, fornecedorPorCnpj, filialPorCnpj, historico, fornecedorNomenclatura } = montarPreenchimento(
+      resultado,
+      { fornecedores: fornecedores.dados ?? [], filiais: filiais.dados ?? [], documentos: documentos.dados ?? [] },
+    )
 
     form.reset(VALORES_INICIAIS_NOTA)
     for (const [campo, valor] of Object.entries(campos)) {
@@ -253,11 +198,7 @@ export function useNovaNota() {
           origemDados: totalAutomaticos > 0 ? leitura.origem : 'manual',
           leituraAutomatica:
             totalAutomaticos > 0
-              ? {
-                  camposLidos: Object.values(leitura.origens).filter((o) => o.origem === 'documento').length,
-                  camposSugeridos: Object.values(leitura.origens).filter((o) => o.origem === 'historico').length,
-                }
-              : null,
+? contarOrigens(leitura.origens) : null,
         },
         arquivo: { nome: arquivo.name, extensao, tamanho: arquivo.size },
         responsavel: usuario.nome,

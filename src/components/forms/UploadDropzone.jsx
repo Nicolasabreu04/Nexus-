@@ -14,18 +14,26 @@ const MENSAGENS_ERRO = {
 
 /**
  * Área de recebimento de documento: arrastar e soltar ou selecionar no computador.
- * Aceita um único PDF ou XML de até 10 MB.
+ * Aceita PDF ou XML de até 10 MB. Com `multiplo`, aceita vários de uma vez
+ * (no seletor do Windows: Ctrl ou Shift + clique, ou Ctrl + A).
+ *
+ * @param {(arquivo: File) => void | (arquivos: File[]) => void} onSelecionar
+ *        Recebe um arquivo; com `multiplo`, a lista de arquivos aceitos.
  */
-export function UploadDropzone({ onSelecionar }) {
+export function UploadDropzone({ onSelecionar, multiplo = false, desabilitado = false }) {
   const { getRootProps, getInputProps, isDragActive, isDragReject, open } = useDropzone({
     accept: TIPOS_ACEITOS,
     maxSize: TAMANHO_MAXIMO_BYTES,
-    multiple: false,
+    multiple: multiplo,
+    disabled: desabilitado,
     noClick: true,
-    onDropAccepted: ([arquivo]) => onSelecionar(arquivo),
-    onDropRejected: ([rejeitado]) => {
-      const codigo = rejeitado?.errors[0]?.code
-      toast.error('Documento não aceito', { description: MENSAGENS_ERRO[codigo] ?? 'Verifique o arquivo e tente novamente.' })
+    onDropAccepted: (arquivos) => onSelecionar(multiplo ? arquivos : arquivos[0]),
+    onDropRejected: (rejeitados) => {
+      const codigo = rejeitados[0]?.errors[0]?.code
+      const nomes = multiplo ? rejeitados.map((r) => r.file.name).join(', ') : null
+      toast.error(multiplo ? `${rejeitados.length} arquivo(s) não aceito(s)` : 'Documento não aceito', {
+        description: [nomes, MENSAGENS_ERRO[codigo] ?? 'Verifique o arquivo e tente novamente.'].filter(Boolean).join(' — '),
+      })
     },
   })
 
@@ -40,7 +48,7 @@ export function UploadDropzone({ onSelecionar }) {
         ),
       })}
     >
-      <input {...getInputProps({ 'aria-label': 'Selecionar documento fiscal' })} />
+      <input {...getInputProps({ 'aria-label': multiplo ? 'Selecionar documentos fiscais' : 'Selecionar documento fiscal' })} />
 
       <span
         className={cn(
@@ -52,12 +60,24 @@ export function UploadDropzone({ onSelecionar }) {
       </span>
 
       <p className="text-base font-semibold text-fg">
-        {isDragReject ? 'Formato não suportado' : isDragActive ? 'Solte o documento para enviar' : 'Arraste seu documento até aqui'}
+        {isDragReject
+          ? 'Formato não suportado'
+          : isDragActive
+            ? multiplo
+              ? 'Solte os documentos para enviar'
+              : 'Solte o documento para enviar'
+            : multiplo
+              ? 'Arraste as notas até aqui'
+              : 'Arraste seu documento até aqui'}
       </p>
-      <p className="mt-1 text-[13px] text-fg-muted">Ou selecione um arquivo no computador</p>
+      <p className="mt-1 text-[13px] text-fg-muted">
+        {multiplo
+          ? 'Ou selecione no computador — segure Ctrl para escolher vários arquivos'
+          : 'Ou selecione um arquivo no computador'}
+      </p>
 
-      <Button variant="secondary" onClick={open} className="mt-5">
-        Selecionar arquivo
+      <Button variant="secondary" onClick={open} className="mt-5" disabled={desabilitado}>
+        {multiplo ? 'Selecionar arquivos' : 'Selecionar arquivo'}
       </Button>
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-fg-muted">

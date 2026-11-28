@@ -3,8 +3,10 @@
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from sqlalchemy import DateTime, String
+from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
+
+from app.modelos.tipos import DataHoraUTC
 
 
 def agora() -> datetime:
@@ -17,8 +19,8 @@ def novo_id(prefixo: str) -> str:
 
 
 class ComDatas:
-    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
-    atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora, onupdate=agora)
+    criado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora)
+    atualizado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora, onupdate=agora)
 
 
 ID = String(40)

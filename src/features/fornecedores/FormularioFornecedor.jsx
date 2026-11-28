@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { CampoTexto } from '../../components/forms/CampoTexto.jsx'
 import { VALORES_INICIAIS_FORNECEDOR, fornecedorSchema } from '../../schemas/cadastrosSchema.js'
 import { exibirErroNoCampo } from '../../utils/formularios.js'
-import { mascararCnpj } from '../../utils/masks.js'
+import { mascararCnpj, somenteDigitos } from '../../utils/masks.js'
 import { normalizarSegmento } from '../../utils/nomenclatura.js'
 
 const mascararNomePadronizado = (valor) => normalizarSegmento(valor).slice(0, 20)
@@ -32,12 +32,14 @@ export function FormularioFornecedor({ id, fornecedor, valoresIniciais, onSalvar
           nome: fornecedor.nome,
           nomePadronizado: fornecedor.nomePadronizado,
           cnpj: fornecedor.cnpj ? mascararCnpj(fornecedor.cnpj) : '',
+          numeroContrato: fornecedor.numeroContrato ?? '',
         }
       : { ...VALORES_INICIAIS_FORNECEDOR, ...valoresIniciais },
   })
   const { control } = form
   const nome = useWatch({ control, name: 'nome' })
   const nomePadronizado = useWatch({ control, name: 'nomePadronizado' })
+  const numeroContrato = useWatch({ control, name: 'numeroContrato' })
 
   // Enquanto o usuário não editar o nome padronizado, ele acompanha o nome digitado.
   useEffect(() => {
@@ -90,6 +92,19 @@ export function FormularioFornecedor({ id, fornecedor, valoresIniciais, onSalvar
         />
       </div>
 
+      <CampoTexto
+        control={control}
+        name="numeroContrato"
+        label="Número do contrato"
+        placeholder="Ex.: 12345"
+        inputMode="numeric"
+        maxLength={12}
+        autoComplete="off"
+        transform={somenteDigitos}
+        className="font-mono"
+        hint="Opcional. Preencha se as notas deste fornecedor são cobradas por contrato: o número entra automaticamente como referência (CTT). Sem contrato, a referência fica em branco para ser digitada na conferência."
+      />
+
       {nomeBloqueado && (
         <p className="flex items-start gap-1.5 text-xs text-fg-muted">
           <Lock className="mt-px size-3.5 shrink-0" aria-hidden="true" />
@@ -102,7 +117,9 @@ export function FormularioFornecedor({ id, fornecedor, valoresIniciais, onSalvar
         <p className="font-medium text-fg">Como o fornecedor aparece no nome dos arquivos</p>
         <p className="mt-1 break-all font-mono">
           SSA-NF123456-<span className="font-semibold text-primary">{nomePadronizado || 'FORNECEDOR'}</span>
-          -OPE-OC987654-BB-30.11.2026.pdf
+          -OPE-
+          {numeroContrato ? <span className="font-semibold text-primary">CTT{numeroContrato}</span> : 'OC987654'}
+          -BB-30.11.2026.pdf
         </p>
       </div>
     </form>

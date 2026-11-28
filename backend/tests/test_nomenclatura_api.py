@@ -24,15 +24,15 @@ def test_layout_inicial_e_o_padrao_oficial(cliente):
     assert layout["segmentos"] == PADRAO
     assert layout["exemplo"] == "SSA-NF123456-FRAPORT-OPE-OC987654-BB-30.11.2026.pdf"
     assert layout["atualizadoPor"] is None
-    assert layout["documentosNomeados"] == 0
+    assert layout["documentosNomeados"] > 0  # documentos demonstrativos já processados
 
 
 def test_salvar_cria_nova_versao_e_registra_quem_alterou(cliente):
-    r = cliente.put("/api/configuracoes/nomenclatura", json=NOVO_LAYOUT, headers={"X-Usuario": "Mariana Costa"})
+    r = cliente.put("/api/configuracoes/nomenclatura", json=NOVO_LAYOUT)
     assert r.status_code == 200
     salvo = r.json()
     assert salvo["versao"] == 2
-    assert salvo["atualizadoPor"] == "Mariana Costa"
+    assert salvo["atualizadoPor"] == "Administrador NEXUS"
     assert salvo["descricao"] == "{FORNECEDOR}_NF{NÚMERO}_AAAA-MM-DD.ext"
     assert salvo["exemplo"] == "FRAPORT_NF123456_2026-11-30.pdf"
 
@@ -44,7 +44,7 @@ def test_salvar_layout_igual_nao_cria_versao(cliente):
     cliente.put("/api/configuracoes/nomenclatura", json=NOVO_LAYOUT)
     r = cliente.put("/api/configuracoes/nomenclatura", json={**NOVO_LAYOUT, "prefixoNf": "nf"})  # vira "NF"
     assert r.json()["versao"] == 2
-    assert r.json()["atualizadoPor"] == "Sistema"  # sem cabeçalho X-Usuario
+    assert r.json()["atualizadoPor"] == "Administrador NEXUS"
 
 
 def test_valida_o_layout_com_as_mesmas_regras_do_editor(cliente):

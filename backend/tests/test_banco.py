@@ -13,4 +13,4 @@ def test_migracoes_e_modelos_estao_sincronizados():
 
 
 def test_dados_demonstrativos_nao_duplicam(sessao):
-    assert inserir_dados_demonstrativos(sessao) == {"filiais": 0, "fornecedores": 0}
+    assert inserir_dados_demonstrativos(sessao) == {"usuarios": 0, "filiais": 0, "fornecedores": 0, "documentos": 0}

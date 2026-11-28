@@ -1,4 +1,4 @@
-import { Building2, FilePlus2, Files, History, LayoutDashboard, Settings, Truck } from 'lucide-react'
+import { Building2, FilePlus2, Files, FolderInput, History, LayoutDashboard, Settings, Truck } from 'lucide-react'
 
 /**
  * Fonte única da navegação: usada pela sidebar e pelo roteador.
@@ -27,6 +27,13 @@ export const NAV_GRUPOS = [
         label: 'Nova Nota Fiscal',
         icon: FilePlus2,
         descricao: 'Insira um documento fiscal para iniciar sua classificação e organização.',
+        etapa: 4,
+      },
+      {
+        to: '/lote',
+        label: 'Notas em lote',
+        icon: FolderInput,
+        descricao: 'Envie várias notas de uma vez, confira a lista e baixe todas renomeadas em um ZIP.',
         etapa: 4,
       },
       {

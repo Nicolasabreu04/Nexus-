@@ -3,6 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
+from zoneinfo import ZoneInfo
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -18,6 +19,17 @@ class Configuracoes(BaseSettings):
     database_url: str = "sqlite:///./dados/nexus-nf.db"
     cors_origens: Annotated[list[str], NoDecode] = ["http://localhost:5173", "http://localhost:4173"]
     pasta_arquivos: Path = Path("./armazenamento")
+    # Fuso da empresa: define o que é "hoje" nos filtros de período e de vencimento.
+    fuso_horario: str = "America/Sao_Paulo"
+    tamanho_maximo_arquivo_mb: int = 10
+    maximo_arquivos_por_lote: int = 50
+    # Login
+    duracao_sessao_horas: int = 10  # um dia de trabalho; depois, é preciso entrar de novo
+    tentativas_login: int = 5  # senhas erradas seguidas antes do bloqueio
+    bloqueio_login_minutos: int = 15
+    # Primeiro administrador (usado quando DADOS_DEMONSTRATIVOS=false e ainda não há usuários)
+    admin_email: str | None = None
+    admin_senha: str | None = None
     # Ao iniciar, aplica as migrações pendentes e, se o banco estiver vazio, insere os dados demonstrativos.
     preparar_banco_ao_iniciar: bool = True
     dados_demonstrativos: bool = True
@@ -46,6 +58,10 @@ class Configuracoes(BaseSettings):
             caminho.parent.mkdir(parents=True, exist_ok=True)
             return f"{prefixo}{caminho.as_posix()}"
         return self.database_url
+
+    @property
+    def fuso(self) -> ZoneInfo:
+        return ZoneInfo(self.fuso_horario)
 
 
 @lru_cache

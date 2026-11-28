@@ -5,14 +5,20 @@
 - fornecedores não são excluídos, apenas desativados.
 """
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.erros import ConflitoDeDados, ErroDeNegocio, NaoEncontrado
 from app.esquemas.cadastros import FornecedorEntrada, FornecedorSaida
-from app.modelos import Fornecedor
-from app.servicos.uso import Uso, uso_do_cadastro, uso_por_valor
+from app.esquemas.comum import ModeloApi
+from app.modelos import Documento, Fornecedor
+from app.servicos.uso import Uso, UsoDetalhado, detalhar_uso, uso_do_cadastro, uso_por_valor
+
+
+class FornecedorSemCadastro(ModeloApi):
+    nome_padronizado: str
+    total_documentos: int
 
 
 def _saida(fornecedor: Fornecedor, uso: Uso) -> FornecedorSaida:
@@ -57,6 +63,22 @@ def listar_fornecedores(sessao: Session, somente_ativos: bool = False) -> list[F
 def obter_fornecedor(sessao: Session, id_fornecedor: str) -> FornecedorSaida:
     fornecedor = _buscar(sessao, id_fornecedor)
     return _saida(fornecedor, uso_do_cadastro(sessao, "fornecedor", fornecedor.nome_padronizado))
+
+
+def detalhar_uso_fornecedor(sessao: Session, id_fornecedor: str) -> UsoDetalhado:
+    return detalhar_uso(sessao, "fornecedor", _buscar(sessao, id_fornecedor).nome_padronizado)
+
+
+def listar_sem_cadastro(sessao: Session) -> list[FornecedorSemCadastro]:
+    """Nomes que aparecem em documentos mas não têm cadastro (notas com fornecedor novo)."""
+    cadastrados = select(Fornecedor.nome_padronizado)
+    linhas = sessao.execute(
+        select(Documento.fornecedor, func.count())
+        .where(Documento.fornecedor.not_in(cadastrados))
+        .group_by(Documento.fornecedor)
+        .order_by(func.count().desc(), Documento.fornecedor)
+    )
+    return [FornecedorSemCadastro(nome_padronizado=nome, total_documentos=total) for nome, total in linhas]
 
 
 def buscar_por_cnpj(sessao: Session, cnpj: str) -> Fornecedor | None:

@@ -16,7 +16,7 @@ from app import __version__
 from app.api.router import api_router
 from app.core.config import obter_configuracoes
 from app.core.erros import registrar_tratadores_de_erro
-from app.db.dados_demo import inserir_dados_demonstrativos
+from app.db.dados_demo import criar_primeiro_administrador, inserir_dados_demonstrativos
 from app.db.migracoes import aplicar_migracoes
 from app.db.sessao import SessaoLocal, engine
 
@@ -27,9 +27,11 @@ async def ciclo_de_vida(_: FastAPI) -> AsyncIterator[None]:
     config = obter_configuracoes()
     if config.preparar_banco_ao_iniciar:
         aplicar_migracoes(engine)
-        if config.dados_demonstrativos:
-            with SessaoLocal() as sessao:
+        with SessaoLocal() as sessao:
+            if config.dados_demonstrativos:
                 inserir_dados_demonstrativos(sessao)
+            else:
+                criar_primeiro_administrador(sessao)
     yield
 
 

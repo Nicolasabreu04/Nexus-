@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.erros import ConflitoDeDados, ErroDeNegocio, NaoEncontrado
 from app.esquemas.cadastros import FilialEntrada, FilialSaida
 from app.modelos import Filial
-from app.servicos.uso import Uso, uso_do_cadastro, uso_por_valor
+from app.servicos.uso import Uso, UsoDetalhado, detalhar_uso, uso_do_cadastro, uso_por_valor
 
 
 def _saida(filial: Filial, uso: Uso) -> FilialSaida:
@@ -54,6 +54,10 @@ def listar_filiais(sessao: Session, somente_ativas: bool = False) -> list[Filial
 def obter_filial(sessao: Session, id_filial: str) -> FilialSaida:
     filial = _buscar(sessao, id_filial)
     return _saida(filial, uso_do_cadastro(sessao, "filial", filial.sigla))
+
+
+def detalhar_uso_filial(sessao: Session, id_filial: str) -> UsoDetalhado:
+    return detalhar_uso(sessao, "filial", _buscar(sessao, id_filial).sigla)
 
 
 def criar_filial(sessao: Session, dados: FilialEntrada) -> FilialSaida:

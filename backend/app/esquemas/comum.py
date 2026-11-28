@@ -7,15 +7,31 @@ A conversão é automática nos dois sentidos.
 import re
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict
+from pydantic import AfterValidator, BaseModel, ConfigDict, ValidationError
 from pydantic.alias_generators import to_camel
 from pydantic_core import PydanticCustomError
 
+from app.core.erros import ErroDeNegocio, mensagem_validacao
 from app.regras.cnpj import normalizar_cnpj, validar_cnpj
 
 
 class ModeloApi(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, from_attributes=True)
+
+
+def validar_json[M: BaseModel](modelo: type[M], texto: str | bytes | dict) -> M:
+    """Valida dados que chegam fora do corpo JSON (ex.: o campo ``dados`` de um envio com arquivo).
+
+    Em caso de erro, lança ``ErroDeNegocio`` no formato {mensagem, campo}, como as demais rotas.
+    """
+    try:
+        if isinstance(texto, dict):
+            return modelo.model_validate(texto)
+        return modelo.model_validate_json(texto)
+    except ValidationError as erro:
+        primeiro = erro.errors()[0]
+        campo = ".".join(str(parte) for parte in primeiro["loc"]) or None
+        raise ErroDeNegocio(mensagem_validacao(primeiro), campo=campo) from erro
 
 
 def erro_validacao(mensagem: str) -> PydanticCustomError:

@@ -1,5 +1,6 @@
 """Formatos de filiais e fornecedores (espelham ``src/schemas/cadastrosSchema.js``)."""
 
+import re
 from datetime import datetime
 from typing import Annotated
 
@@ -17,6 +18,15 @@ def _validar_uf(valor: str) -> str:
 
 
 Uf = Annotated[str, AfterValidator(_validar_uf)]
+
+
+def _validar_contrato(valor: str | None) -> str | None:
+    if valor is None or not valor.strip():
+        return None
+    valor = valor.strip()
+    if not re.fullmatch(r"\d{1,12}", valor):
+        raise erro_validacao("Use apenas números (até 12 dígitos).")
+    return valor
 
 
 class UsoResumo(ModeloApi):
@@ -62,6 +72,8 @@ class FornecedorEntrada(ModeloApi):
         "Use de 2 a 20 letras maiúsculas ou números, sem espaços (ex.: FRAPORT).",
     )
     cnpj: CnpjOpcional = None
+    # Opcional: quando informado, entra automaticamente como referência (CTT) das notas lidas.
+    numero_contrato: Annotated[str | None, AfterValidator(_validar_contrato)] = None
 
 
 class FornecedorSaida(UsoResumo):
@@ -69,6 +81,7 @@ class FornecedorSaida(UsoResumo):
     nome: str
     nome_padronizado: str
     cnpj: str | None
+    numero_contrato: str | None = None
     ativo: bool
     criado_em: datetime
     atualizado_em: datetime

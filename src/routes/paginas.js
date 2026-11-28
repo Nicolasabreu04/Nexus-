@@ -8,6 +8,7 @@ import { lazy } from 'react'
 export const PAGINAS = {
   '/': lazy(() => import('../pages/Dashboard.jsx')),
   '/nova-nota': lazy(() => import('../pages/NovaNota.jsx')),
+  '/lote': lazy(() => import('../pages/Lote.jsx')),
   '/documentos': lazy(() => import('../pages/Documentos.jsx')),
   '/historico': lazy(() => import('../pages/Historico.jsx')),
   '/filiais': lazy(() => import('../pages/Filiais.jsx')),

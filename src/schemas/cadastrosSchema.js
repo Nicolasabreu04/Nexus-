@@ -43,6 +43,12 @@ export const fornecedorSchema = z.object({
     .min(1, 'Informe o nome padronizado.')
     .regex(/^[A-Z0-9]{2,20}$/, 'Use de 2 a 20 letras maiúsculas ou números, sem espaços (ex.: FRAPORT).'),
   cnpj: cnpjOpcional,
+  /** Contrato do fornecedor: quando cadastrado, entra automaticamente como referência (CTT) das notas. */
+  numeroContrato: z
+    .string()
+    .trim()
+    .optional()
+    .refine((numero) => !numero || /^\d{1,12}$/.test(numero), 'Use apenas números (até 12 dígitos).'),
 })
 
-export const VALORES_INICIAIS_FORNECEDOR = { nome: '', nomePadronizado: '', cnpj: '' }
+export const VALORES_INICIAIS_FORNECEDOR = { nome: '', nomePadronizado: '', cnpj: '', numeroContrato: '' }
