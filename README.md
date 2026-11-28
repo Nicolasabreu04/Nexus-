@@ -3,8 +3,19 @@
 Sistema web para **recebimento, classificação e renomeação padronizada de notas fiscais** de fornecedores.
 Projeto de Trabalho de Conclusão de Curso (Ciência da Computação).
 
-Nesta fase existe **apenas o frontend**: os dados ficam no navegador, atrás de uma camada de serviços
-preparada para ser substituída por uma API em **Python + FastAPI**, sem mudanças nas telas.
+**Versão 1.0.** O projeto tem duas partes:
+- **Frontend:** React + Vite, nesta pasta.
+- **Backend:** Python + FastAPI, em [`backend/`](backend/README.md).
+
+O sistema roda em **modo servidor**, para uso real (login, perfis, banco de dados, arquivos
+renomeados guardados no servidor), ou em **modo offline**, para demonstração (tudo no
+navegador, com dados de exemplo).
+
+| Documento | Para quem |
+| --- | --- |
+| [Manual de uso](docs/MANUAL-DE-USO.md) | Quem usa o sistema no dia a dia (administrativo e administrador) |
+| [Instalação e manutenção](docs/IMPLANTACAO.md) | Quem instala e mantém o sistema na empresa (backup, atualização, PostgreSQL) |
+| [README do backend](backend/README.md) | Detalhes técnicos da API: rotas, segurança, banco e migrações |
 
 > Dados de exemplo: fornecedores e filiais demonstrativos, **sem CNPJs atribuídos a empresas reais**.
 
@@ -15,10 +26,12 @@ preparada para ser substituída por uma API em **Python + FastAPI**, sem mudanç
 | Tela | Funcionalidades |
 |---|---|
 | **Visão Geral** | Indicadores do mês, gráfico de processamento, distribuição por departamento, atividades recentes e pendências (com atalhos para as listas filtradas). |
+| **Notas em lote** | Várias notas de uma vez: leitura de cada uma, conferência em lista (repetidas apontadas) e **download em ZIP** dos arquivos renomeados em `DOCUMENTOS/{ÁREA}/{FILIAL}/`, com índice para o Excel. |
 | **Nova Nota Fiscal** | Upload de PDF/XML → **leitura automática** (XML exato; PDF aproximado; sugestões pelo histórico do fornecedor) → formulário validado → prévia do nome em tempo real → revisão com **conferência obrigatória** dos dados automáticos → registro. |
 | **Documentos** | Tabela com 7 filtros, busca pelo número da NF, ordenação e paginação; painel com detalhes, dados fiscais e linha do tempo. Ciclo de vida: **enviar para conferência, registrar inconsistência, conferir/corrigir e classificar**. |
 | **Histórico** | Trilha de auditoria: linha do tempo por dia, com filtros de período, filial, departamento, operação e resultado. |
 | **Filiais / Fornecedores** | Cadastro, edição, consulta de uso e ativação/desativação, com regras de integridade (siglas, nomes padronizados e CNPJs únicos; campos travados quando já há documentos). |
+| **Usuários** (modo servidor) | Cadastro de usuários com perfil **administrador** ou **administrativo**, redefinição de senha e desativação. |
 | **Configurações** | Preferências (nome do sistema, formato de data, tema), **layout da renomeação configurável e versionado**, estrutura de pastas, departamentos, backup/restauração dos dados e informações do sistema. |
 
 Recursos transversais: tema claro/escuro, notificações calculadas a partir dos documentos, contador de
@@ -30,7 +43,7 @@ pendências no menu, atualização automática das telas (inclusive entre abas) 
 ```
 {FILIAL}-NF{NÚMERO}-{FORNECEDOR}-{ÁREA}-{OC|CTT}{NÚMERO}-{BB|DB}-{DD.MM.AAAA}.{ext}
 SSA-NF123456-FRAPORT-OPE-OC987654-BB-30.11.2026.pdf
-Pasta prevista: /DOCUMENTOS/{ÁREA}/{FILIAL}/
+Pasta: /DOCUMENTOS/{ÁREA}/{FILIAL}/
 ```
 
 O layout (partes, ordem, separador, prefixo e formato da data) pode ser ajustado em **Configurações**.
@@ -139,10 +152,28 @@ XML e PDF (`POST /api/documentos/leitura`), o que fica pronto para o OCR no serv
 
 ## Qualidade
 
-- **Testes automatizados** (`npm test`): validação de CNPJ, máscaras e datas; nomenclatura (padrão e
-  layouts personalizados); leitura de XML (NF-e, NF3e), PDF e chave de acesso; filtros, períodos e
-  paginação; validação dos formulários; serviços (registro, duplicidade, ciclo de vida, cadastros,
-  restauração) e componentes.
-- **Revisão de responsividade e acessibilidade**: as 7 telas foram verificadas em 4 larguras
-  (1440, 1280, 768 e 390 px) nos temas claro e escuro, sem rolagem horizontal da página e sem violações
-  apontadas pelo axe-core (contraste, nomes acessíveis, hierarquia de títulos, navegação por teclado).
+- **Testes automatizados:**
+  - **Frontend** (`npm test`, 73 testes): CNPJ, máscaras e datas; nomenclatura; leitura de XML,
+    PDF e chave de acesso; filtros e períodos; formulários; serviços; ZIP e índice CSV;
+    contrato do fornecedor; cliente da API; componentes.
+  - **Backend** (`npm run api:test`, 147 testes):
+    - regras iguais às do frontend, com os mesmos casos (inclusive 400 combinações de layout
+      comparadas com o JavaScript);
+    - cadastros, documentos, lotes e ZIP, leitura de XML e PDF, login e perfis, painel e
+      notificações;
+    - migrações sincronizadas com os modelos e backup.
+- **Revisão visual e de acessibilidade:** todas as telas, incluindo login, Notas em lote e
+  Usuários, foram verificadas no **modo servidor** em 3 larguras (1440, 768 e 390 px), nos
+  temas claro e escuro. Também foi conferido o painel em notebooks (1024 a 1440 px). Em
+  nenhum caso houve rolagem horizontal da página nem violações apontadas pelo axe-core.
+- **Fluxos de ponta a ponta no navegador:**
+  - login, senha errada e sessão expirada;
+  - permissões por perfil;
+  - lote com ZIP gerado pelo servidor;
+  - cadastro de usuário com troca obrigatória de senha.
+- **Segurança:**
+  - senhas com scrypt, tokens guardados só em hash e bloqueio após 5 tentativas;
+  - XML malicioso recusado;
+  - caminhos de arquivo protegidos;
+  - índice CSV protegido contra injeção de fórmula;
+  - o responsável registrado é sempre o usuário logado.

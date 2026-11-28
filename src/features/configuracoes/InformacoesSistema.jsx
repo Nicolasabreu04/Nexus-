@@ -1,7 +1,12 @@
 import { Info } from 'lucide-react'
 import pacote from '../../../package.json'
 import { Badge } from '../../components/ui/Badge.jsx'
+import { useAuth } from '../../hooks/useAuth.js'
+import { useServico } from '../../hooks/useServico.js'
+import { obterSaude } from '../../services/remoto/index.js'
 import { LinhaConfiguracao, SecaoConfiguracao } from './SecaoConfiguracao.jsx'
+
+const semServidor = () => Promise.resolve(null)
 
 /** Tecnologias exibidas, com a versão lida do package.json (sempre atualizada). */
 const TECNOLOGIAS = [
@@ -21,19 +26,65 @@ const TECNOLOGIAS = [
 
 const versaoDe = (nome) => (pacote.dependencies[nome] ?? pacote.devDependencies[nome] ?? '').replace(/^[\^~]/, '')
 
-/** Situação ilustrativa de cada parte da solução (frontend pronto, backend planejado). */
-const COMPONENTES = [
-  { nome: 'Interface web (frontend)', detalhe: 'React + Vite', tom: 'success', situacao: 'Operacional' },
-  { nome: 'Leitura automática de XML e PDF', detalhe: 'Executada no navegador', tom: 'success', situacao: 'Operacional' },
-  { nome: 'Armazenamento de dados', detalhe: 'localStorage do navegador', tom: 'warning', situacao: 'Demonstrativo' },
-  { nome: 'API de integração', detalhe: 'Python + FastAPI', tom: 'neutral', situacao: 'Planejado' },
-  { nome: 'Banco de dados', detalhe: 'SQLite, depois PostgreSQL', tom: 'neutral', situacao: 'Planejado' },
-  { nome: 'Movimentação real dos arquivos', detalhe: 'Backend Python', tom: 'neutral', situacao: 'Planejado' },
-  { nome: 'OCR de documentos digitalizados', detalhe: 'Backend Python', tom: 'neutral', situacao: 'Planejado' },
+/** Tecnologias do servidor (versões fixas em backend/requirements.txt). */
+const TECNOLOGIAS_SERVIDOR = [
+  { nome: 'Python', uso: 'Linguagem do servidor' },
+  { nome: 'FastAPI', uso: 'API e documentação /docs' },
+  { nome: 'SQLAlchemy + Alembic', uso: 'Banco de dados e migrações' },
+  { nome: 'SQLite / PostgreSQL', uso: 'Banco (desenvolvimento / produção)' },
+  { nome: 'pypdf + defusedxml', uso: 'Leitura de PDF e XML no servidor' },
 ]
 
-/** Seção "Informações do sistema": versão, tecnologias e status ilustrativo. */
+/** Situação de cada parte da solução, conforme o modo em uso e a resposta da API. */
+function componentes(modoServidor, saude) {
+  const api = !modoServidor
+    ? { tom: 'neutral', situacao: 'Não usada' }
+    : saude?.status === 'ok'
+      ? { tom: 'success', situacao: 'Operacional' }
+      : saude === undefined
+        ? { tom: 'neutral', situacao: 'Verificando…' }
+        : { tom: 'danger', situacao: 'Indisponível' }
+  return [
+    { nome: 'Interface web', detalhe: 'React + Vite', tom: 'success', situacao: 'Operacional' },
+    { nome: 'Leitura automática de XML e PDF', detalhe: 'No navegador (a API também lê)', tom: 'success', situacao: 'Operacional' },
+    {
+      nome: 'API',
+      detalhe: modoServidor ? `Python + FastAPI${saude?.versao ? ` · v${saude.versao}` : ''}` : 'Modo offline: não é usada',
+      ...api,
+    },
+    {
+      nome: 'Banco de dados',
+      detalhe: modoServidor ? 'SQLite (PostgreSQL em produção)' : 'localStorage deste navegador',
+      ...(modoServidor
+        ? saude?.banco === 'ok'
+          ? { tom: 'success', situacao: 'Operacional' }
+          : { tom: saude === undefined ? 'neutral' : 'danger', situacao: saude === undefined ? 'Verificando…' : 'Indisponível' }
+        : { tom: 'warning', situacao: 'Demonstrativo' }),
+    },
+    {
+      nome: 'Arquivos renomeados e ZIP',
+      detalhe: modoServidor ? 'Guardados no servidor em DOCUMENTOS/ÁREA/FILIAL' : 'ZIP montado no navegador',
+      tom: 'success',
+      situacao: 'Operacional',
+    },
+    {
+      nome: 'Login e perfis',
+      detalhe: modoServidor ? 'Administrador e administrativo' : 'Desativado no modo offline',
+      tom: modoServidor ? 'success' : 'neutral',
+      situacao: modoServidor ? 'Operacional' : 'Não usado',
+    },
+    { nome: 'OCR de documentos digitalizados', detalhe: 'Requer o Tesseract no servidor', tom: 'neutral', situacao: 'Planejado' },
+  ]
+}
+
+const carregarSaude = () => obterSaude().catch(() => null)
+
+/** Seção "Informações do sistema": versão, modo de dados, tecnologias e situação de cada parte. */
 export function InformacoesSistema() {
+  const { modoServidor } = useAuth()
+  const saude = useServico(modoServidor ? carregarSaude : semServidor)
+  const lista = componentes(modoServidor, saude.carregando ? undefined : saude.dados)
+
   return (
     <SecaoConfiguracao id="sistema" icon={Info} titulo="Informações do sistema">
       <LinhaConfiguracao titulo="Versão">
@@ -47,13 +98,13 @@ export function InformacoesSistema() {
             <dd className="font-medium text-fg">{import.meta.env.DEV ? 'Desenvolvimento' : 'Produção'}</dd>
           </div>
           <div>
-            <dt className="text-xs text-fg-muted">Fase</dt>
-            <dd className="font-medium text-fg">Frontend com dados demonstrativos</dd>
+            <dt className="text-xs text-fg-muted">Modo</dt>
+            <dd className="font-medium text-fg">{modoServidor ? 'Servidor (API)' : 'Offline (demonstração)'}</dd>
           </div>
         </dl>
       </LinhaConfiguracao>
 
-      <LinhaConfiguracao titulo="Tecnologias utilizadas" descricao="Versões lidas do package.json do projeto.">
+      <LinhaConfiguracao titulo="Tecnologias da interface" descricao="Versões lidas do package.json do projeto.">
         <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
           {TECNOLOGIAS.map((t) => (
             <li key={t.pacote} className="flex items-baseline justify-between gap-3 border-b border-dashed border-line pb-1.5 text-[13px]">
@@ -66,12 +117,26 @@ export function InformacoesSistema() {
         </ul>
       </LinhaConfiguracao>
 
+      <LinhaConfiguracao titulo="Tecnologias do servidor" descricao="Versões fixas em backend/requirements.txt.">
+        <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+          {TECNOLOGIAS_SERVIDOR.map((t) => (
+            <li key={t.nome} className="border-b border-dashed border-line pb-1.5 text-[13px]">
+              <span className="font-medium text-fg">{t.nome}</span> <span className="text-xs text-fg-muted">· {t.uso}</span>
+            </li>
+          ))}
+        </ul>
+      </LinhaConfiguracao>
+
       <LinhaConfiguracao
-        titulo="Status da aplicação"
-        descricao="Situação ilustrativa de cada parte da solução nesta fase do projeto."
+        titulo="Situação da aplicação"
+        descricao={
+          modoServidor
+            ? 'API e banco consultados agora (GET /api/saude).'
+            : 'Modo offline: para usar API, banco e login, rode com o servidor (npm run dev:api).'
+        }
       >
         <ul className="divide-y divide-line rounded-lg border border-line">
-          {COMPONENTES.map((c) => (
+          {lista.map((c) => (
             <li key={c.nome} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
               <div className="min-w-0">
                 <p className="text-[13px] font-medium text-fg">{c.nome}</p>

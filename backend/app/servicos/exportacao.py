@@ -45,12 +45,21 @@ def _caminho_no_zip(documento: Documento, estrutura: Estrutura, usados: set[str]
     nome = documento.nome_final or documento.arquivo_nome_original
     candidato, n = f"{pasta}{nome}", 2
     tronco, ponto, extensao = nome.rpartition(".")
-    while (
-        candidato in usados
-    ):  # dois arquivos com o mesmo nome (layout sem número/fornecedor não é permitido, mas por garantia)
+    # Dois arquivos com o mesmo nome não deveriam existir (número e fornecedor são obrigatórios), mas por garantia:
+    while candidato in usados:
         candidato, n = f"{pasta}{tronco} ({n}){ponto}{extensao}", n + 1
     usados.add(candidato)
     return candidato
+
+
+def celula_segura(valor: object) -> str:
+    """Impede que um texto vire fórmula ao abrir o CSV no Excel ("injeção de fórmula").
+
+    Ex.: um arquivo enviado com o nome '=HYPERLINK(...)' seria executado como fórmula.
+    O apóstrofo no início faz o Excel tratar o conteúdo como texto.
+    """
+    texto = "" if valor is None else str(valor)
+    return f"'{texto}" if texto[:1] in ("=", "+", "-", "@", "\t", "\r") else texto
 
 
 def gerar_zip(
@@ -75,22 +84,21 @@ def gerar_zip(
                 zip_.write(armazenamento.caminho_absoluto(documento.arquivo_caminho), caminho)
                 incluidos += 1
             referencia = f"{documento.tipo_referencia or ''}{documento.numero_referencia or ''}"
-            planilha.writerow(
-                (
-                    documento.nome_final or "",
-                    documento.pasta_destino or "",
-                    documento.arquivo_nome_original,
-                    documento.numero_nf,
-                    documento.fornecedor,
-                    documento.filial or "",
-                    documento.departamento or "",
-                    referencia,
-                    documento.pagamento or "",
-                    documento.vencimento.strftime("%d/%m/%Y") if documento.vencimento else "",
-                    STATUS.get(documento.status, documento.status),
-                    "Incluído" if disponivel else "Sem arquivo (dado demonstrativo)",
-                )
+            linha = (
+                documento.nome_final or "",
+                documento.pasta_destino or "",
+                documento.arquivo_nome_original,
+                documento.numero_nf,
+                documento.fornecedor,
+                documento.filial or "",
+                documento.departamento or "",
+                referencia,
+                documento.pagamento or "",
+                documento.vencimento.strftime("%d/%m/%Y") if documento.vencimento else "",
+                STATUS.get(documento.status, documento.status),
+                "Incluído" if disponivel else "Sem arquivo (dado demonstrativo)",
             )
+            planilha.writerow(celula_segura(valor) for valor in linha)
         # BOM no início: o Excel reconhece os acentos (UTF-8) ao abrir com duplo clique.
         zip_.writestr("indice.csv", "﻿" + indice.getvalue())
 

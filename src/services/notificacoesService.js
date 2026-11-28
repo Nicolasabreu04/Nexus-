@@ -5,7 +5,7 @@ import { simularLatencia } from './api/mockDb.js'
 
 /**
  * Notificações calculadas a partir da situação dos documentos.
- * Futuro: GET /notificacoes (ou envio em tempo real pelo backend).
+ * Modo servidor: GET /notificacoes, com a leitura guardada por usuário (ver hooks/useNotificacoes.js).
  *
  * O id de cada notificação descreve a situação (ex.: quantidade de notas aguardando):
  * se a situação muda, surge uma notificação nova — e ela volta a aparecer como não lida.

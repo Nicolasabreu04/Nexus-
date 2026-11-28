@@ -20,7 +20,7 @@ import * as remoto from './remoto/index.js'
 /**
  * Resumo da Visão Geral.
  * Os números são CALCULADOS a partir dos documentos registrados: ao processar uma
- * nova nota, o painel reflete a mudança. Futuro: GET /dashboard/resumo (cálculo no backend).
+ * nova nota, o painel reflete a mudança. Modo servidor: GET /dashboard/resumo (cálculo no banco).
  */
 
 const STATUS_AGUARDANDO = ['pendente', 'em_conferencia']

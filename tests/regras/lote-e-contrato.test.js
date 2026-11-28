@@ -65,6 +65,11 @@ describe('ZIP gerado no navegador', () => {
     expect(csv.startsWith('﻿Nome final;Pasta;')).toBe(true)
     expect(csv).toContain('REC-NF1-X.pdf;/DOCUMENTOS/ADM/REC/;"nota; ""a"".pdf";1;X;REC;ADM;CTT55;BB;15/12/2026;Processado')
   })
+
+  it('impede que um nome de arquivo vire fórmula no Excel (injeção de fórmula)', () => {
+    const csv = montarIndiceCsv([{ nomeFinal: 'X.pdf', arquivoOriginal: { nome: '=HYPERLINK("http://x")' }, status: 'processado' }])
+    expect(csv).toContain(`;"'=HYPERLINK(""http://x"")";`)
+  })
 })
 
 describe('referência só pelo contrato cadastrado no fornecedor', () => {

@@ -9,10 +9,10 @@ import * as remoto from './remoto/index.js'
 
 /**
  * Serviço de documentos fiscais.
- * Hoje: dados demonstrativos no navegador. Futuro: chamadas à API FastAPI.
+ * Modo offline: dados no navegador. Modo servidor: API FastAPI (src/services/remoto).
  */
 
-/** Lista todos os documentos, do mais recente ao mais antigo. Futuro: GET /documentos */
+/** Lista todos os documentos, do mais recente ao mais antigo. Modo servidor: GET /documentos */
 export async function listarDocumentos() {
   if (MODO_API) return remoto.listarDocumentos()
   await simularLatencia()
@@ -20,7 +20,7 @@ export async function listarDocumentos() {
 }
 
 /**
- * Registra uma nota classificada. Futuro: POST /documentos (multipart, com o arquivo).
+ * Registra uma nota classificada. Modo servidor: POST /api/documentos (multipart, com o arquivo).
  *
  * Nesta versão o arquivo NÃO é armazenado nem movido: apenas seus metadados
  * (nome, extensão, tamanho). A movimentação para /DOCUMENTOS/{AREA}/{FILIAL}/
@@ -101,7 +101,7 @@ function exigirStatus(documento, permitidos, acao) {
   }
 }
 
-/** Pendente → em conferência. Futuro: POST /documentos/{id}/enviar-conferencia */
+/** Pendente → em conferência. Modo servidor: POST /documentos/{id}/enviar-conferencia */
 export async function enviarParaConferencia(id, responsavel) {
   if (MODO_API) return remoto.enviarParaConferencia(id)
   await simularLatencia(300)
@@ -118,7 +118,7 @@ export async function enviarParaConferencia(id, responsavel) {
   return documento
 }
 
-/** Pendente/em conferência → com inconsistência. Futuro: POST /documentos/{id}/inconsistencia */
+/** Pendente/em conferência → com inconsistência. Modo servidor: POST /documentos/{id}/inconsistencia */
 export async function registrarInconsistencia(id, observacao, responsavel) {
   if (MODO_API) return remoto.registrarInconsistencia(id, observacao)
   await simularLatencia(300)
@@ -132,7 +132,7 @@ export async function registrarInconsistencia(id, observacao, responsavel) {
 
 /**
  * Conclui a conferência: aplica os dados de classificação, gera o nome final com o
- * layout vigente e marca como processado. Futuro: POST /documentos/{id}/classificar
+ * layout vigente e marca como processado. Modo servidor: POST /documentos/{id}/classificar
  *
  * @param {{ filial, departamento, tipoReferencia, numeroReferencia, pagamento, vencimento }} dados  vencimento em ISO
  */
@@ -169,7 +169,7 @@ export async function concluirClassificacao(id, dados, responsavel) {
   return documento
 }
 
-/** Quantidade de documentos que exigem ação (menu lateral). Futuro: GET /documentos/pendencias */
+/** Quantidade de documentos que exigem ação (menu lateral). Modo servidor: GET /documentos/pendencias */
 export async function contarDocumentosEmAberto() {
   if (MODO_API) return remoto.contarDocumentosEmAberto()
   await simularLatencia(100)

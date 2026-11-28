@@ -7,8 +7,8 @@ import { criarZip } from '../utils/zip.js'
  * ZIP com as notas já renomeadas, organizadas em DOCUMENTOS/{ÁREA}/{FILIAL}/,
  * mais um indice.csv (abre no Excel) relacionando nome original e nome novo.
  *
- * Hoje: montado no navegador, com os arquivos que o usuário acabou de enviar.
- * Futuro (B8): GET /api/lotes/{id}/zip — mesmo conteúdo, gerado pelo servidor.
+ * Modo offline: montado no navegador, com os arquivos que o usuário acabou de enviar.
+ * Modo servidor: GET /api/lotes/{id}/zip — mesmo conteúdo, gerado pelo servidor.
  */
 
 const COLUNAS = [
@@ -28,7 +28,10 @@ const COLUNAS = [
 const BOM = String.fromCharCode(0xfeff)
 
 const celula = (valor) => {
-  const texto = String(valor ?? '')
+  let texto = String(valor ?? '')
+  // Injeção de fórmula: um nome de arquivo como "=HYPERLINK(...)" seria executado pelo Excel.
+  // O apóstrofo no início faz o conteúdo ser tratado como texto.
+  if (/^[=+\-@\t\r]/.test(texto)) texto = `'${texto}`
   return /[;"\n]/.test(texto) ? `"${texto.replaceAll('"', '""')}"` : texto
 }
 

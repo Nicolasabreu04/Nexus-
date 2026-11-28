@@ -144,6 +144,9 @@ export async function exportarDados() {
   return { sistema: 'NEXUS NF', exportadoEm: new Date().toISOString(), nomenclatura, filiais, fornecedores, documentos, historico }
 }
 
+/** Situação da API e do banco (não exige login). */
+export const obterSaude = () => api('/saude', { autenticar: false })
+
 // ---------- Login e usuários ----------
 
 export const entrar = (email, senha) =>

@@ -4,8 +4,8 @@ import { extrairDadosXml } from '../utils/leitura/nfeXml.js'
 
 /**
  * Leitura automática do documento fiscal.
- * Hoje: feita no navegador (XML estruturado e texto de PDF).
- * Futuro: POST /documentos/leitura no backend, com OCR para PDFs digitalizados.
+ * Feita no navegador (XML estruturado e texto de PDF), nos dois modos. A API também lê XML/PDF
+ * (POST /api/documentos/leitura), ponto de partida para o OCR de PDFs digitalizados.
  *
  * O resultado é apenas uma SUGESTÃO de preenchimento — o usuário sempre confere.
  *

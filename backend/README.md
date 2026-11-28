@@ -1,7 +1,7 @@
 # NEXUS NF — API (backend)
 
-API em **Python + FastAPI** que substituirá a camada de serviços simulada do frontend
-(`src/services/`). O banco é acessado pelo **SQLAlchemy 2**. Em desenvolvimento ele é um
+API em **Python + FastAPI** usada pelo frontend no **modo servidor** (`npm run dev:api`).
+Ela tem as mesmas regras da camada simulada do modo offline (`src/services/`). O banco é acessado pelo **SQLAlchemy 2**. Em desenvolvimento ele é um
 arquivo SQLite, sem instalar nada. Em produção ele passa a ser PostgreSQL trocando
 apenas a variável `DATABASE_URL`.
 
@@ -30,13 +30,16 @@ copy .env.example .env                                # opcional: os padrões j�
 | `npm run api` | Sobe a API em http://localhost:8000. Ela reinicia sozinha ao salvar um arquivo. |
 | `npm run api:test` | Roda os testes automatizados (pytest). |
 | `npm run api:lint` | Verifica estilo e erros comuns do código (ruff). |
+| `npm run api:backup` | Gera um ZIP com o banco e todos os arquivos renomeados em `backend/backups/`. Pode rodar com a API ligada. Ver [Instalação e manutenção](../docs/IMPLANTACAO.md) |
 
 Com a API no ar, acesse:
 
 - http://localhost:8000/docs: documentação interativa, onde dá para testar cada rota pelo navegador.
+  Clique em **Authorize**, preencha *username* (e-mail) e *password* (senha) e use **Execute**
+  em qualquer rota. O login continua valendo ao recarregar a página.
 - http://localhost:8000/api/saude: situação da API e do banco.
 
-Para rodar o frontend e a API ao mesmo tempo, abra **dois terminais**: um com `npm run dev` e outro com `npm run api`.
+Para usar o sistema completo, abra **dois terminais**: um com `npm run api` e outro com `npm run dev:api`.
 
 ## Login e perfis
 

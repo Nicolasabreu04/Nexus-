@@ -8,7 +8,7 @@ import * as remoto from './remoto/index.js'
 
 /**
  * Serviço de fornecedores.
- * Hoje: dados no navegador. Futuro: GET/POST/PUT /fornecedores e PATCH /fornecedores/{id}/status.
+ * Modo offline: dados no navegador. Modo servidor: GET/POST/PUT /fornecedores e PATCH /fornecedores/{id}/status.
  *
  * Os documentos guardam o NOME PADRONIZADO do fornecedor (o que vai no nome do arquivo).
  * Por isso ele é único e não muda depois que há documentos registrados.
@@ -43,7 +43,7 @@ function garantirUnicidade(fornecedores, dados, idAtual = null) {
   }
 }
 
-/** Lista os fornecedores com a quantidade de documentos de cada um. Futuro: GET /fornecedores */
+/** Lista os fornecedores com a quantidade de documentos de cada um. Modo servidor: GET /fornecedores */
 export async function listarFornecedores() {
   if (MODO_API) return remoto.listarFornecedores()
   await simularLatencia(150)
@@ -53,7 +53,7 @@ export async function listarFornecedores() {
 
 /**
  * Nomes de fornecedor que aparecem em documentos, mas não têm cadastro
- * (notas processadas com um fornecedor novo). Futuro: GET /fornecedores/sem-cadastro
+ * (notas processadas com um fornecedor novo). Modo servidor: GET /fornecedores/sem-cadastro
  */
 export async function listarFornecedoresSemCadastro() {
   if (MODO_API) return remoto.listarFornecedoresSemCadastro()
@@ -68,14 +68,14 @@ export async function listarFornecedoresSemCadastro() {
   return [...contagem.entries()].map(([nomePadronizado, totalDocumentos]) => ({ nomePadronizado, totalDocumentos }))
 }
 
-/** Detalhes de uso de um fornecedor. Futuro: GET /fornecedores/{id}/uso */
+/** Detalhes de uso de um fornecedor. Modo servidor: GET /fornecedores/{id}/uso */
 export async function obterUsoFornecedor(nomePadronizado) {
   if (MODO_API) return remoto.obterUsoFornecedor(nomePadronizado)
   await simularLatencia(150)
   return detalharUso(lerDocumentosDb(), 'fornecedor', nomePadronizado)
 }
 
-/** Futuro: POST /fornecedores */
+/** Modo servidor: POST /fornecedores */
 export async function criarFornecedor(dados) {
   if (MODO_API) return remoto.criarFornecedor(dados)
   await simularLatencia(400)
@@ -86,7 +86,7 @@ export async function criarFornecedor(dados) {
   return comUso(fornecedor, lerDocumentosDb())
 }
 
-/** Futuro: PUT /fornecedores/{id} */
+/** Modo servidor: PUT /fornecedores/{id} */
 export async function atualizarFornecedor(id, dados) {
   if (MODO_API) return remoto.atualizarFornecedor(id, dados)
   await simularLatencia(400)
@@ -108,7 +108,7 @@ export async function atualizarFornecedor(id, dados) {
   return comUso(alterado, documentos)
 }
 
-/** Ativa ou desativa. Inativos não são sugeridos na Nova Nota Fiscal. Futuro: PATCH /fornecedores/{id}/status */
+/** Ativa ou desativa. Inativos não são sugeridos na Nova Nota Fiscal. Modo servidor: PATCH /fornecedores/{id}/status */
 export async function alterarStatusFornecedor(id, ativo) {
   if (MODO_API) return remoto.alterarStatusFornecedor(id, ativo)
   await simularLatencia(300)

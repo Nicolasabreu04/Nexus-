@@ -1,9 +1,9 @@
 /**
  * "Banco" demonstrativo no localStorage.
  *
- * Usado APENAS pelos serviços (src/services/*Service.js). Quando o backend FastAPI
- * existir, cada serviço passa a chamar a API e este arquivo deixa de ser usado —
- * os componentes e hooks não mudam.
+ * Usado APENAS pelos serviços (src/services/*Service.js), no modo offline. No modo
+ * servidor (VITE_API_URL definido), os serviços chamam a API e este arquivo só
+ * repassa o aviso de "dados alterados" para as telas recarregarem.
  */
 
 const PREFIXO = 'nexus-nf:db:'
@@ -14,7 +14,7 @@ const VERSAO_DADOS = 1
  * Evento disparado sempre que uma coleção muda (detail: { colecoes: string[] }).
  * As telas abertas escutam e recarregam o que exibem — inclusive em outras abas,
  * via o evento 'storage' do navegador (ver hooks/useDadosAlterados.js).
- * Futuro: substituído por WebSocket/Server-Sent Events da API.
+ * Modo servidor: as notificações também são atualizadas a cada minuto (useNotificacoes).
  */
 export const EVENTO_DADOS_ALTERADOS = 'nexus-nf:dados-alterados'
 

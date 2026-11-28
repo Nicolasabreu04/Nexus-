@@ -8,7 +8,7 @@ import { lerColecao } from './mockDb.js'
 
 /**
  * Coleções do "banco" demonstrativo compartilhadas entre serviços.
- * Futuro: deixam de existir — cada serviço chama o endpoint correspondente da API.
+ * Usadas só no modo offline; no modo servidor, cada serviço chama a API.
  */
 
 export const lerDocumentosDb = () => lerColecao('documentos', gerarDocumentosDemo)

@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.utils import get_openapi
 from fastapi.responses import RedirectResponse
 
 from app import __version__
@@ -33,6 +34,39 @@ async def ciclo_de_vida(_: FastAPI) -> AsyncIterator[None]:
             else:
                 criar_primeiro_administrador(sessao)
     yield
+
+
+def _documentar_erro_de_validacao(app: FastAPI) -> None:
+    """No /docs, o exemplo de erro 422 mostra o formato real da API ({mensagem, campo, detalhes}),
+    e não o formato padrão do FastAPI ({detail: [...]}), que esta API não usa."""
+
+    def gerar() -> dict:
+        if app.openapi_schema:
+            return app.openapi_schema
+        esquema = get_openapi(title=app.title, version=app.version, description=app.description, routes=app.routes)
+        esquemas = esquema.get("components", {}).get("schemas", {})
+        if "HTTPValidationError" in esquemas:
+            esquemas.pop("ValidationError", None)
+            esquemas["HTTPValidationError"] = {
+                "title": "Erro de validação",
+                "type": "object",
+                "required": ["mensagem"],
+                "properties": {
+                    "mensagem": {"type": "string", "examples": ["Use apenas números."]},
+                    "campo": {"anyOf": [{"type": "string"}, {"type": "null"}], "examples": ["numeroReferencia"]},
+                    "detalhes": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {"campo": {"type": "string"}, "mensagem": {"type": "string"}},
+                        },
+                    },
+                },
+            }
+        app.openapi_schema = esquema
+        return esquema
+
+    app.openapi = gerar
 
 
 def criar_app() -> FastAPI:
@@ -67,6 +101,7 @@ def criar_app() -> FastAPI:
     )
     registrar_tratadores_de_erro(app)
     app.include_router(api_router)
+    _documentar_erro_de_validacao(app)
 
     @app.get("/", include_in_schema=False)
     def raiz() -> RedirectResponse:

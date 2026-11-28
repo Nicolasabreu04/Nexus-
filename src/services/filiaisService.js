@@ -8,7 +8,7 @@ import * as remoto from './remoto/index.js'
 
 /**
  * Serviço de filiais.
- * Hoje: dados no navegador. Futuro: GET/POST/PUT /filiais e PATCH /filiais/{id}/status.
+ * Modo offline: dados no navegador. Modo servidor: GET/POST/PUT /filiais e PATCH /filiais/{id}/status.
  *
  * Filiais não são excluídas: são desativadas. Assim os documentos já registrados
  * continuam apontando para uma filial existente (integridade referencial).
@@ -38,7 +38,7 @@ function garantirUnicidade(filiais, dados, idAtual = null) {
   }
 }
 
-/** Lista as filiais com a quantidade de documentos de cada uma. Futuro: GET /filiais */
+/** Lista as filiais com a quantidade de documentos de cada uma. Modo servidor: GET /filiais */
 export async function listarFiliais() {
   if (MODO_API) return remoto.listarFiliais()
   await simularLatencia(150)
@@ -46,14 +46,14 @@ export async function listarFiliais() {
   return lerFiliais().map((filial) => comUso(filial, documentos))
 }
 
-/** Detalhes de uso de uma filial. Futuro: GET /filiais/{sigla}/uso */
+/** Detalhes de uso de uma filial. Modo servidor: GET /filiais/{id}/uso */
 export async function obterUsoFilial(sigla) {
   if (MODO_API) return remoto.obterUsoFilial(sigla)
   await simularLatencia(150)
   return detalharUso(lerDocumentosDb(), 'filial', sigla)
 }
 
-/** Futuro: POST /filiais */
+/** Modo servidor: POST /filiais */
 export async function criarFilial(dados) {
   if (MODO_API) return remoto.criarFilial(dados)
   await simularLatencia(400)
@@ -65,7 +65,7 @@ export async function criarFilial(dados) {
 }
 
 /**
- * Futuro: PUT /filiais/{id}
+ * Modo servidor: PUT /filiais/{id}
  * A sigla não pode mudar se já houver documentos: ela faz parte do nome dos arquivos
  * e da pasta de destino (/DOCUMENTOS/{AREA}/{FILIAL}/).
  */
@@ -89,7 +89,7 @@ export async function atualizarFilial(id, dados) {
   return comUso(alterada, documentos)
 }
 
-/** Ativa ou desativa. Filiais inativas não aparecem na Nova Nota Fiscal. Futuro: PATCH /filiais/{id}/status */
+/** Ativa ou desativa. Filiais inativas não aparecem na Nova Nota Fiscal. Modo servidor: PATCH /filiais/{id}/status */
 export async function alterarStatusFilial(id, ativa) {
   if (MODO_API) return remoto.alterarStatusFilial(id, ativa)
   await simularLatencia(300)

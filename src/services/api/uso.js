@@ -2,7 +2,7 @@ import { DEPARTAMENTOS } from '../../models/departamentos.js'
 
 /**
  * Uso de um cadastro (filial ou fornecedor) nos documentos registrados.
- * Futuro: calculado pelo backend (COUNT/GROUP BY no banco).
+ * Modo servidor: calculado pelo backend (COUNT/GROUP BY no banco).
  */
 
 const doCadastro = (documentos, campo, valor) =>

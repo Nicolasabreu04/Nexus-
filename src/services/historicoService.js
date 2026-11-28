@@ -7,7 +7,7 @@ import * as remoto from './remoto/index.js'
 
 /**
  * Serviço do histórico de processamento (trilha de auditoria).
- * Hoje: dados no navegador. Futuro: GET /historico e GET /documentos/{id}/historico.
+ * Modo offline: dados no navegador. Modo servidor: GET /historico e GET /documentos/{id}/historico.
  * Os eventos são gravados pelo próprio sistema — não existe "editar histórico".
  */
 

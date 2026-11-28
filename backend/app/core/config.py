@@ -19,6 +19,7 @@ class Configuracoes(BaseSettings):
     database_url: str = "sqlite:///./dados/nexus-nf.db"
     cors_origens: Annotated[list[str], NoDecode] = ["http://localhost:5173", "http://localhost:4173"]
     pasta_arquivos: Path = Path("./armazenamento")
+    pasta_backups: Path = Path("./backups")
     # Fuso da empresa: define o que é "hoje" nos filtros de período e de vencimento.
     fuso_horario: str = "America/Sao_Paulo"
     tamanho_maximo_arquivo_mb: int = 10
@@ -41,7 +42,7 @@ class Configuracoes(BaseSettings):
             return [origem.strip() for origem in valor.split(",") if origem.strip()]
         return valor
 
-    @field_validator("pasta_arquivos")
+    @field_validator("pasta_arquivos", "pasta_backups")
     @classmethod
     def resolver_pasta(cls, valor: Path) -> Path:
         # Caminhos relativos partem da pasta do backend, não de onde o comando foi executado.
