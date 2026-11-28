@@ -80,7 +80,7 @@ export function extrairDadosTexto(textoOriginal = '') {
       chaveAcesso: null,
       avisos: [
         'O PDF não contém texto selecionável (provavelmente é uma imagem digitalizada). ' +
-          'A leitura de imagens (OCR) será feita pelo backend — por enquanto, preencha manualmente.',
+          'A leitura de imagens (OCR) é feita pelo servidor: use o sistema no modo servidor, ou preencha manualmente.',
       ],
     }
   }

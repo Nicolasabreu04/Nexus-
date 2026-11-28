@@ -37,6 +37,19 @@ class Usuario(ComDatas, Base):
         return self.perfil == "administrador"
 
 
+class RedefinicaoSenha(Base):
+    """Pedido de "Esqueci a senha": link de uso único, com validade curta.
+    Como na sessão, o banco guarda só o hash do token enviado por e-mail."""
+
+    __tablename__ = "redefinicoes_senha"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    usuario_id: Mapped[str] = mapped_column(ForeignKey("usuarios.id"), index=True)
+    criada_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora)
+    expira_em: Mapped[datetime] = mapped_column(DataHoraUTC)
+    usada_em: Mapped[datetime | None] = mapped_column(DataHoraUTC)
+
+
 class SessaoUsuario(Base):
     """Sessão aberta no login. Guarda só o hash do token; sair do sistema apaga a sessão."""
 

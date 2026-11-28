@@ -28,7 +28,9 @@ Os arquivos ficam organizados em pastas `DOCUMENTOS/{DEPARTAMENTO}/{FILIAL}/`.
 
 **Bom saber:**
 - **Senha errada 5 vezes seguidas:** a conta fica bloqueada por 15 minutos.
-- **Esqueceu a senha?** Peça ao administrador para redefini-la.
+- **Esqueceu a senha?** Na tela de entrada, clique em **Esqueceu a senha?** e informe o seu
+  e-mail. Você recebe um link (válido por 30 minutos e uma única vez) para criar uma senha
+  nova. Se o e-mail não chegar, o administrador também pode redefinir a senha.
 - **Trocar a senha:** clique no seu avatar (círculo com as suas iniciais, no canto superior
   direito) e depois em **Alterar senha**.
 - **Validade do acesso:** 10 horas, um dia de trabalho. Depois disso, entre de novo.
@@ -43,7 +45,10 @@ Os arquivos ficam organizados em pastas `DOCUMENTOS/{DEPARTAMENTO}/{FILIAL}/`.
 ## 3. Registrar uma nota (Nova Nota Fiscal)
 
 1. Menu **Nova Nota Fiscal**: arraste o arquivo ou clique em **Selecionar arquivo**.
-   **Prefira o XML**, que é lido com exatidão. A leitura do PDF é aproximada.
+   **Prefira o XML**, que é lido com exatidão. A leitura do PDF é aproximada, e a do **PDF
+   escaneado** (foto ou papel passado no scanner) é feita por **OCR**: o sistema reconhece o
+   texto na imagem. Nesse caso aparece um aviso, e números parecidos podem vir trocados.
+   Confira com atenção redobrada.
 2. Clique em **Continuar**. O sistema lê a nota e preenche os campos sozinho. Cada campo
    preenchido automaticamente ganha um selo que mostra de onde veio:
    - **Lido do XML/PDF:** veio do próprio documento;

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app import __version__
 from app.core.config import obter_configuracoes
 from app.db.sessao import banco_disponivel, obter_sessao
+from app.servicos.ocr import ocr_disponivel
 
 router = APIRouter(tags=["Sistema"])
 
@@ -20,6 +21,7 @@ class Saude(BaseModel):
     versao: str
     ambiente: str
     banco: Literal["ok", "indisponivel"]
+    ocr: bool  # leitura de PDFs digitalizados disponível (Tesseract + idioma português)
     horario: datetime
 
 
@@ -35,5 +37,6 @@ def verificar_saude(resposta: Response, sessao: Annotated[Session, Depends(obter
         versao=__version__,
         ambiente=config.ambiente,
         banco="ok" if banco_ok else "indisponivel",
+        ocr=ocr_disponivel(),
         horario=datetime.now(UTC),
     )

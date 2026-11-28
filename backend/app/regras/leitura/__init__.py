@@ -27,3 +27,4 @@ class ResultadoLeitura:
     nomes_fornecedor: list[str] = field(default_factory=list)
     chave_acesso: str | None = None
     avisos: list[str] = field(default_factory=list)
+    lido_por_ocr: bool = False  # PDF digitalizado, lido por reconhecimento de imagem

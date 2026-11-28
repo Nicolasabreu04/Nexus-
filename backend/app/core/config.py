@@ -20,6 +20,21 @@ class Configuracoes(BaseSettings):
     cors_origens: Annotated[list[str], NoDecode] = ["http://localhost:5173", "http://localhost:4173"]
     pasta_arquivos: Path = Path("./armazenamento")
     pasta_backups: Path = Path("./backups")
+    # E-mail ("Esqueci a senha"). Sem SMTP_HOST, as mensagens são gravadas em PASTA_EMAILS (.eml).
+    url_sistema: str = "http://localhost:5173"  # endereço das telas, usado no link do e-mail
+    smtp_host: str | None = None
+    smtp_porta: int = 587
+    smtp_usuario: str | None = None
+    smtp_senha: str | None = None
+    smtp_tls: bool = True
+    smtp_remetente: str = "NEXUS NF <nao-responda@nexus-nf.local>"
+    pasta_emails: Path = Path("./emails")
+    validade_link_senha_minutos: int = 30
+    # OCR de PDFs digitalizados (programa Tesseract; ver app/servicos/ocr.py)
+    ocr_ativo: bool = True
+    tesseract_cmd: str | None = None  # vazio: procura no PATH e no local padrão do Windows
+    tessdata_dir: Path = Path("./tessdata")  # idioma português (baixado por npm run api:ocr)
+    ocr_maximo_paginas: int = 3
     # Fuso da empresa: define o que é "hoje" nos filtros de período e de vencimento.
     fuso_horario: str = "America/Sao_Paulo"
     tamanho_maximo_arquivo_mb: int = 10
@@ -42,7 +57,7 @@ class Configuracoes(BaseSettings):
             return [origem.strip() for origem in valor.split(",") if origem.strip()]
         return valor
 
-    @field_validator("pasta_arquivos", "pasta_backups")
+    @field_validator("pasta_arquivos", "pasta_backups", "tessdata_dir", "pasta_emails")
     @classmethod
     def resolver_pasta(cls, valor: Path) -> Path:
         # Caminhos relativos partem da pasta do backend, não de onde o comando foi executado.

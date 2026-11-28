@@ -14,6 +14,9 @@ os.environ["AMBIENTE"] = "teste"
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
 os.environ["PREPARAR_BANCO_AO_INICIAR"] = "false"
 os.environ["PASTA_ARQUIVOS"] = str(PASTA_ARQUIVOS_TESTE)
+PASTA_EMAILS_TESTE = Path(tempfile.mkdtemp(prefix="nexus-nf-emails-"))
+os.environ["PASTA_EMAILS"] = str(PASTA_EMAILS_TESTE)
+os.environ.pop("SMTP_HOST", None)  # nos testes, e-mails viram arquivos .eml
 
 from datetime import timedelta  # noqa: E402
 
@@ -32,8 +35,9 @@ from app.modelos.comum import agora  # noqa: E402
 
 @pytest.fixture(autouse=True)
 def banco_limpo():
-    shutil.rmtree(PASTA_ARQUIVOS_TESTE, ignore_errors=True)
-    PASTA_ARQUIVOS_TESTE.mkdir()
+    for pasta in (PASTA_ARQUIVOS_TESTE, PASTA_EMAILS_TESTE):
+        shutil.rmtree(pasta, ignore_errors=True)
+        pasta.mkdir()
     with engine.begin() as conexao:
         Base.metadata.drop_all(conexao)
         conexao.execute(text("DROP TABLE IF EXISTS alembic_version"))
@@ -46,6 +50,11 @@ def banco_limpo():
 @pytest.fixture
 def pasta_arquivos() -> Path:
     return PASTA_ARQUIVOS_TESTE
+
+
+@pytest.fixture
+def pasta_emails() -> Path:
+    return PASTA_EMAILS_TESTE
 
 
 @pytest.fixture

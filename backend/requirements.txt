@@ -9,6 +9,8 @@ python-multipart==0.0.33   # recebimento de arquivos (multipart/form-data)
 tzdata==2026.6             # fusos horários (o Windows não traz a base IANA)
 pypdf==7.0.1               # texto dos PDFs (DANFE)
 defusedxml==0.7.1          # leitura segura de XML (bloqueia XML malicioso)
+pypdfium2==5.15.2          # OCR: transforma as páginas do PDF escaneado em imagem
+pillow==13.0.0             # OCR: imagens das páginas (o texto é lido pelo programa Tesseract)
 
 # Dependências indiretas fixadas (só versões publicadas há pelo menos duas semanas)
 starlette==1.10.0

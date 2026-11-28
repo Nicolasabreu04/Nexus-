@@ -7,6 +7,7 @@ deve ser conferido pelo usuário.
 
 import io
 import re
+from collections.abc import Callable
 
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
@@ -22,8 +23,14 @@ _CNPJ_FORMATADO = re.compile(r"\b[0-9A-Z]{2}\.[0-9A-Z]{3}\.[0-9A-Z]{3}/[0-9A-Z]{
 _CNPJ_SEM_MASCARA = re.compile(r"\b\d{14}\b")
 
 AVISO_SEM_TEXTO = (
-    "O PDF não contém texto selecionável (provavelmente é uma imagem digitalizada). Preencha os dados manualmente."
+    "O PDF não contém texto selecionável (provavelmente é uma imagem digitalizada) e o OCR não conseguiu lê-lo. "
+    "Preencha os dados manualmente."
 )
+AVISO_OCR = (
+    "PDF digitalizado: o texto foi reconhecido por OCR (leitura da imagem). "
+    "Confira cada campo com atenção — números parecidos podem ter sido trocados."
+)
+_MINIMO_DE_TEXTO = 30
 
 
 def extrair_texto_pdf(conteudo: bytes, maximo_de_paginas: int = MAXIMO_DE_PAGINAS) -> str | None:
@@ -91,7 +98,7 @@ def _pagamento(texto: str) -> str | None:
 def ler_texto(texto_original: str | None) -> ResultadoLeitura:
     """Interpreta o texto já extraído do PDF (uma linha por linha do documento)."""
     texto = normalizar_texto(texto_original)
-    if len(re.sub(r"\s", "", texto)) < 30:
+    if len(re.sub(r"\s", "", texto)) < _MINIMO_DE_TEXTO:
         return ResultadoLeitura(avisos=[AVISO_SEM_TEXTO])
 
     chave = encontrar_chave_acesso(texto)
@@ -124,8 +131,16 @@ def ler_texto(texto_original: str | None) -> ResultadoLeitura:
     )
 
 
-def ler_pdf(conteudo: bytes) -> ResultadoLeitura:
+def ler_pdf(conteudo: bytes, ocr: Callable[[bytes], str | None] | None = None) -> ResultadoLeitura:
+    """Lê o texto do PDF. Sem texto selecionável (PDF escaneado), recorre ao OCR, se informado."""
     texto = extrair_texto_pdf(conteudo)
     if texto is None:
         return ResultadoLeitura(avisos=["Não foi possível abrir o PDF (corrompido ou protegido por senha)."])
+    if len(re.sub(r"\s", "", texto)) < _MINIMO_DE_TEXTO and ocr is not None:
+        texto_ocr = ocr(conteudo)
+        if texto_ocr and len(re.sub(r"\s", "", texto_ocr)) >= _MINIMO_DE_TEXTO:
+            resultado = ler_texto(texto_ocr)
+            resultado.avisos.insert(0, AVISO_OCR)
+            resultado.lido_por_ocr = True
+            return resultado
     return ler_texto(texto)

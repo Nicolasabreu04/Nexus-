@@ -3,7 +3,7 @@
 Sistema web para **recebimento, classificação e renomeação padronizada de notas fiscais** de fornecedores.
 Projeto de Trabalho de Conclusão de Curso (Ciência da Computação).
 
-**Versão 1.0.** O projeto tem duas partes:
+**Versão 1.1.** O projeto tem duas partes:
 - **Frontend:** React + Vite, nesta pasta.
 - **Backend:** Python + FastAPI, em [`backend/`](backend/README.md).
 
@@ -143,8 +143,9 @@ A troca de modo acontece só na camada de serviços:
 - **Proxy do Vite.** O Vite repassa `/api` para a API (`vite.config.js`), então não há CORS a
   configurar.
 
-**Continua no navegador nos dois modos:** a leitura automática dos arquivos. A API também lê
-XML e PDF (`POST /api/documentos/leitura`), o que fica pronto para o OCR no servidor.
+**Leitura automática:** é feita no navegador nos dois modos. No modo servidor, quando o PDF é
+**escaneado** (sem texto), a tela pede a leitura à API, que reconhece o texto por **OCR**
+(Tesseract) e devolve os campos para conferência.
 
 ---
 
@@ -153,14 +154,14 @@ XML e PDF (`POST /api/documentos/leitura`), o que fica pronto para o OCR no serv
 ## Qualidade
 
 - **Testes automatizados:**
-  - **Frontend** (`npm test`, 73 testes): CNPJ, máscaras e datas; nomenclatura; leitura de XML,
+  - **Frontend** (`npm test`, 74 testes): CNPJ, máscaras e datas; nomenclatura; leitura de XML,
     PDF e chave de acesso; filtros e períodos; formulários; serviços; ZIP e índice CSV;
     contrato do fornecedor; cliente da API; componentes.
-  - **Backend** (`npm run api:test`, 147 testes):
+  - **Backend** (`npm run api:test`, 158 testes):
     - regras iguais às do frontend, com os mesmos casos (inclusive 400 combinações de layout
       comparadas com o JavaScript);
-    - cadastros, documentos, lotes e ZIP, leitura de XML e PDF, login e perfis, painel e
-      notificações;
+    - cadastros, documentos, lotes e ZIP, leitura de XML e PDF, **OCR de PDF escaneado**, login
+      e perfis, **esqueci a senha**, painel e notificações;
     - migrações sincronizadas com os modelos e backup.
 - **Revisão visual e de acessibilidade:** todas as telas, incluindo login, Notas em lote e
   Usuários, foram verificadas no **modo servidor** em 3 larguras (1440, 768 e 390 px), nos

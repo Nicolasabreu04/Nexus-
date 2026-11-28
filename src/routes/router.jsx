@@ -3,7 +3,9 @@ import { AppLayout } from '../components/layout/AppLayout.jsx'
 import { SomenteAdministrador } from '../components/layout/SomenteAdministrador.jsx'
 import EmConstrucao from '../pages/EmConstrucao.jsx'
 import GuiaVisual from '../pages/GuiaVisual.jsx'
+import EsqueciSenha from '../pages/EsqueciSenha.jsx'
 import Login from '../pages/Login.jsx'
+import RedefinirSenha from '../pages/RedefinirSenha.jsx'
 import NotFound from '../pages/NotFound.jsx'
 import RouteError from '../pages/RouteError.jsx'
 import { NAV_GRUPOS } from './navigation.js'
@@ -42,6 +44,8 @@ export const router = createBrowserRouter([
     children: [...rotasDoMenu, { path: '*', element: <NotFound />, handle: { titulo: 'Página não encontrada' } }],
   },
   { path: '/login', element: <Login />, errorElement: <RouteError /> },
+  { path: '/esqueci-senha', element: <EsqueciSenha />, errorElement: <RouteError /> },
+  { path: '/redefinir-senha', element: <RedefinirSenha />, errorElement: <RouteError /> },
   {
     // Fora do menu: referência da identidade visual (Etapa 1), útil na apresentação do TCC.
     path: '/guia-visual',

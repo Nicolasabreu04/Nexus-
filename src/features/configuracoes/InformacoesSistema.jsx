@@ -73,7 +73,15 @@ function componentes(modoServidor, saude) {
       tom: modoServidor ? 'success' : 'neutral',
       situacao: modoServidor ? 'Operacional' : 'Não usado',
     },
-    { nome: 'OCR de documentos digitalizados', detalhe: 'Requer o Tesseract no servidor', tom: 'neutral', situacao: 'Planejado' },
+    {
+      nome: 'OCR de PDFs digitalizados',
+      detalhe: modoServidor ? 'Tesseract no servidor (npm run api:ocr)' : 'Só no modo servidor',
+      ...(!modoServidor
+        ? { tom: 'neutral', situacao: 'Não usado' }
+        : saude?.ocr
+          ? { tom: 'success', situacao: 'Operacional' }
+          : { tom: saude === undefined ? 'neutral' : 'warning', situacao: saude === undefined ? 'Verificando…' : 'Não instalado' }),
+    },
   ]
 }
 

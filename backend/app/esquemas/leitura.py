@@ -58,6 +58,7 @@ class LeituraSaida(ModeloApi):
     arquivo: str
     origem: Literal["xml", "pdf"]
     tipo_documento: str | None
+    lido_por_ocr: bool = False  # PDF digitalizado: texto reconhecido na imagem (confira com atenção)
     chave_acesso: str | None
     campos: CamposSugeridos
     origens: dict[str, OrigemCampo]  # campo (camelCase) → de onde veio o valor

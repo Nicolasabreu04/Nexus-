@@ -7,7 +7,7 @@ from app.modelos.fornecedor import Fornecedor
 from app.modelos.lote import Lote
 from app.modelos.nomenclatura import ModeloNomenclatura
 from app.modelos.notificacao import NotificacaoLida
-from app.modelos.usuario import SessaoUsuario, Usuario
+from app.modelos.usuario import RedefinicaoSenha, SessaoUsuario, Usuario
 
 __all__ = [
     "Documento",
@@ -17,6 +17,7 @@ __all__ = [
     "Lote",
     "ModeloNomenclatura",
     "NotificacaoLida",
+    "RedefinicaoSenha",
     "SessaoUsuario",
     "Usuario",
 ]

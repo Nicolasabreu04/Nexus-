@@ -57,6 +57,23 @@ class SessaoSaida(ModeloApi):
     usuario: UsuarioSaida
 
 
+class EsqueciSenhaEntrada(ModeloApi):
+    email: Email
+
+
+class RedefinicaoEntrada(ModeloApi):
+    token: str
+    nova_senha: str
+
+
+class LinkRedefinicao(ModeloApi):
+    email: str
+
+
+class Aviso(ModeloApi):
+    mensagem: str
+
+
 class TrocaSenhaEntrada(ModeloApi):
     senha_atual: str
     nova_senha: str

@@ -7,8 +7,17 @@ from fastapi.security import OAuth2PasswordRequestForm
 
 from app.api.dependencias import SessaoDb, Token, UsuarioAtual
 from app.core.erros import RespostaErro
-from app.esquemas.usuarios import LoginEntrada, SessaoSaida, TrocaSenhaEntrada, UsuarioSaida
-from app.servicos import autenticacao
+from app.esquemas.usuarios import (
+    Aviso,
+    EsqueciSenhaEntrada,
+    LinkRedefinicao,
+    LoginEntrada,
+    RedefinicaoEntrada,
+    SessaoSaida,
+    TrocaSenhaEntrada,
+    UsuarioSaida,
+)
+from app.servicos import autenticacao, redefinicao_senha
 
 router = APIRouter(prefix="/auth", tags=["Login"])
 
@@ -33,6 +42,39 @@ def entrar_formulario(dados: Annotated[OAuth2PasswordRequestForm, Depends()], se
     `username` e `password`). O frontend usa `/api/auth/login`; esta rota existe para o /docs."""
     resposta = autenticacao.entrar(sessao, dados.username, dados.password)
     return {"access_token": resposta.token, "token_type": "bearer"}
+
+
+@router.post(
+    "/esqueci-senha",
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Envia por e-mail um link para criar uma senha nova",
+)
+def esqueci_senha(dados: EsqueciSenhaEntrada, sessao: SessaoDb) -> Aviso:
+    """A resposta é sempre a mesma, exista ou não o e-mail. O link vale 30 minutos e uma única vez.
+    Sem servidor de e-mail configurado, a mensagem é gravada em `backend/emails/` (arquivo .eml)."""
+    redefinicao_senha.pedir_redefinicao(sessao, dados.email)
+    return Aviso(
+        mensagem="Se o e-mail estiver cadastrado, você receberá em instantes um link para criar uma senha nova."
+    )
+
+
+@router.get(
+    "/redefinir-senha",
+    summary="Confere se o link de redefinição ainda vale",
+    responses={422: {"model": RespostaErro, "description": "Link inválido, usado ou expirado"}},
+)
+def verificar_link(token: str, sessao: SessaoDb) -> LinkRedefinicao:
+    return LinkRedefinicao(email=redefinicao_senha.verificar_link(sessao, token))
+
+
+@router.post(
+    "/redefinir-senha",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Cria a senha nova a partir do link recebido por e-mail",
+    responses={422: {"model": RespostaErro, "description": "Link inválido ou senha fraca"}},
+)
+def redefinir_senha(dados: RedefinicaoEntrada, sessao: SessaoDb) -> None:
+    redefinicao_senha.redefinir_senha(sessao, dados.token, dados.nova_senha)
 
 
 @router.get("/eu", summary="Usuário logado (nome, perfil, se precisa trocar a senha)")

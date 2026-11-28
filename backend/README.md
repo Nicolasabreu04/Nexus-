@@ -30,6 +30,7 @@ copy .env.example .env                                # opcional: os padrões j�
 | `npm run api` | Sobe a API em http://localhost:8000. Ela reinicia sozinha ao salvar um arquivo. |
 | `npm run api:test` | Roda os testes automatizados (pytest). |
 | `npm run api:lint` | Verifica estilo e erros comuns do código (ruff). |
+| `npm run api:ocr` | Confere o OCR e baixa o idioma português do Tesseract, se faltar |
 | `npm run api:backup` | Gera um ZIP com o banco e todos os arquivos renomeados em `backend/backups/`. Pode rodar com a API ligada. Ver [Instalação e manutenção](../docs/IMPLANTACAO.md) |
 
 Com a API no ar, acesse:
@@ -151,9 +152,13 @@ As regras são as mesmas do frontend (`src/utils/leitura`), e os testes repetem 
 2. `POST /api/lotes` registra as notas conferidas.
 3. `GET /api/lotes/{id}/zip` baixa os arquivos renomeados.
 
-**PDF digitalizado (imagem):** sem texto selecionável, a resposta avisa para preencher à mão.
-O OCR (reconhecer texto em imagem) depende do programa Tesseract instalado no servidor, e ainda
-não está ativado.
+**PDF digitalizado (imagem):** sem texto selecionável, a API recorre ao **OCR**. As páginas
+viram imagem (`pypdfium2`), e o programa **Tesseract** reconhece o texto em português. Depois,
+o texto passa pelas mesmas regras de leitura do DANFE. A resposta traz `lidoPorOcr: true` e um
+aviso para conferir com atenção. Sem o Tesseract, a resposta pede preenchimento manual.
+Instalação: `winget install --id UB-Mannheim.TesseractOCR` e `npm run api:ocr`. Exemplo para
+teste: `exemplos/danfe-digitalizado.pdf`. No modo servidor, a tela usa o OCR sozinha quando o
+PDF não tem texto.
 
 ### Arquivos e ZIP
 
@@ -175,6 +180,7 @@ não está ativado.
 
 | `GET /api/dashboard/resumo` | Visão Geral: indicadores com comparativo, gráfico dos últimos 6 meses, departamentos, pendências e atividades recentes |
 | `GET /api/notificacoes` · `POST /api/notificacoes/lidas` · `POST /api/notificacoes/lidas/todas` | Notificações calculadas a partir dos documentos, com leitura guardada por usuário |
+| `POST /api/auth/esqueci-senha` · `GET/POST /api/auth/redefinir-senha` | "Esqueci a senha": envia um link por e-mail, válido por 30 minutos e uma única vez. A resposta não revela se o e-mail existe; limite de 3 pedidos por hora |
 | `POST /api/auth/login` · `GET /api/auth/eu` · `POST /api/auth/logout` · `PUT /api/auth/senha` | Login, usuário logado, saída e troca da própria senha |
 | `GET/POST /api/usuarios` · `PUT /api/usuarios/{id}` · `PATCH /api/usuarios/{id}/status` | Cadastro de usuários (somente administrador) |
 

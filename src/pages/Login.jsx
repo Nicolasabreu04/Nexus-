@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Eye, EyeOff, LogIn, ShieldAlert } from 'lucide-react'
-import { Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { Logo } from '../components/brand/Logo.jsx'
 import { Button } from '../components/ui/Button.jsx'
 import { Field } from '../components/ui/Field.jsx'
@@ -107,7 +107,9 @@ export default function Login() {
           </form>
         </div>
         <p className="mt-4 text-center text-xs text-fg-subtle">
-          Esqueceu a senha? Peça ao administrador do sistema para redefini-la.
+          <Link to="/esqueci-senha" className="font-medium text-primary hover:underline">
+            Esqueceu a senha?
+          </Link>
         </p>
       </div>
     </main>

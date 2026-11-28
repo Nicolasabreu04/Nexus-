@@ -1,7 +1,7 @@
 {
   "name": "nexus-nf",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,6 +15,7 @@
     "test:watch": "vitest",
     "api": "cd backend && .venv\\Scripts\\python.exe -m uvicorn app.main:app --reload",
     "api:test": "cd backend && .venv\\Scripts\\python.exe -m pytest",
+    "api:ocr": "cd backend && .venv\\Scripts\\python.exe -m app.servicos.ocr",
     "api:backup": "cd backend && .venv\\Scripts\\python.exe -m app.db.backup",
     "api:lint": "cd backend && .venv\\Scripts\\ruff.exe check . && .venv\\Scripts\\ruff.exe format --check ."
   },

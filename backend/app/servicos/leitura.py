@@ -36,6 +36,7 @@ from app.regras.leitura.xml import ler_xml
 from app.regras.nomenclatura import normalizar_segmento, padronizar_fornecedor
 from app.servicos.arquivos import ArquivoRecebido, validar_arquivo
 from app.servicos.nomenclatura import gerar_previa
+from app.servicos.ocr import extrair_texto_ocr
 
 # Quantas notas recentes precisam ter ido para a mesma filial para ela ser sugerida.
 JANELA_FILIAL = 5
@@ -137,7 +138,9 @@ def _duplicidade(
 
 
 def _ler_arquivo(arquivo: ArquivoRecebido) -> ResultadoLeitura:
-    return ler_xml(arquivo.conteudo) if arquivo.extensao == "xml" else ler_pdf(arquivo.conteudo)
+    if arquivo.extensao == "xml":
+        return ler_xml(arquivo.conteudo)
+    return ler_pdf(arquivo.conteudo, ocr=extrair_texto_ocr)
 
 
 def ler_documento(sessao: Session, arquivo: ArquivoRecebido) -> LeituraSaida:
@@ -196,6 +199,7 @@ def ler_documento(sessao: Session, arquivo: ArquivoRecebido) -> LeituraSaida:
         arquivo=arquivo.nome,
         origem=arquivo.extensao,
         tipo_documento=resultado.tipo_documento,
+        lido_por_ocr=resultado.lido_por_ocr,
         chave_acesso=resultado.chave_acesso,
         campos=campos,
         origens=origens,

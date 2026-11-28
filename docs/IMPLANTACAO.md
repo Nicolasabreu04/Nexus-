@@ -24,6 +24,7 @@ Navegador ──► Frontend (React, porta 5173) ──/api──► API (FastAP
 | Node.js | 22.13 ou superior | https://nodejs.org (versão LTS) |
 | Python | 3.12 ou superior | `winget install Python.Python.3.13 --scope user` |
 | Git | qualquer | `winget install Git.Git` (para baixar e atualizar o projeto) |
+| Tesseract (OCR) | 5.x, opcional | `winget install --id UB-Mannheim.TesseractOCR` e depois `npm run api:ocr` (baixa o idioma português) |
 
 ## 3. Primeira instalação
 
@@ -63,6 +64,34 @@ própria tela.
 
 > **Atenção:** com `DADOS_DEMONSTRATIVOS=true` (o padrão), o sistema cria usuários de
 > demonstração com senhas conhecidas. Não use esse modo com dados reais.
+
+### "Esqueci a senha" por e-mail
+
+Para enviar o link de redefinição de verdade, configure o servidor de e-mail da empresa no
+`.env`. O exemplo abaixo é do Microsoft 365; para o Gmail Workspace, use `smtp.gmail.com`.
+
+```ini
+URL_SISTEMA=http://192.168.0.10:5173        # endereço que as pessoas usam para abrir o sistema
+SMTP_HOST=smtp.office365.com
+SMTP_PORTA=587
+SMTP_USUARIO=nexus-nf@empresa.com.br
+SMTP_SENHA=senha-da-conta-de-e-mail
+SMTP_REMETENTE=NEXUS NF <nexus-nf@empresa.com.br>
+```
+
+Sem `SMTP_HOST`, nada é enviado: cada e-mail vira um arquivo `.eml` em `backend/emails/`, que
+abre no Outlook. Isso é útil para testar. Nesse caso, o administrador também pode redefinir
+senhas pela tela **Usuários**.
+
+### OCR (PDFs escaneados)
+
+1. Instale o Tesseract: `winget install --id UB-Mannheim.TesseractOCR`.
+2. Rode `npm run api:ocr`. Ele baixa o idioma português e confere se está tudo certo; o
+   resultado esperado é `OCR: disponível`.
+3. Confirme em **Configurações → Informações do sistema → OCR de PDFs digitalizados**.
+
+Sem o Tesseract, o sistema funciona normalmente; só os PDFs escaneados precisam ser
+preenchidos à mão.
 
 ## 5. Ligar o sistema
 
@@ -133,7 +162,8 @@ dados.
 | `address already in use` / porta em uso | Já existe uma API ligada. Feche o outro terminal, ou encerre o processo que ocupa a porta |
 | "Nenhum usuário cadastrado" no terminal da API | `DADOS_DEMONSTRATIVOS=false` sem `ADMIN_EMAIL` e `ADMIN_SENHA` no `.env` |
 | Conta bloqueada | 5 senhas erradas seguidas: espere 15 minutos, ou peça ao administrador para redefinir a senha |
-| PDF escaneado não é lido | O PDF é uma imagem, sem texto. Preencha à mão. A leitura de imagens (OCR) é uma evolução planejada |
+| PDF escaneado não é lido | Rode `npm run api:ocr` e veja a situação do OCR. Se o Tesseract não estiver instalado, siga a seção 4 (OCR). O OCR só funciona no modo servidor |
+| E-mail de "esqueci a senha" não chega | Sem `SMTP_HOST`, ele fica em `backend/emails/`. Com SMTP, confira usuário, senha e porta no `.env` e veja a mensagem de erro no terminal da API |
 
 ## 10. Conferência rápida da instalação
 

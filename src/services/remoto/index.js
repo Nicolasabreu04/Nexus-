@@ -41,6 +41,13 @@ export const registrarInconsistencia = (id, observacao) =>
 export const concluirClassificacao = (id, dados) =>
   gravar(['documentos', 'historico'], api(`/documentos/${id}/classificar`, { metodo: 'POST', corpo: dados }))
 
+/** Leitura do arquivo pelo servidor (inclui OCR de PDFs digitalizados). Não grava nada. */
+export function lerDocumento(arquivo) {
+  const formulario = new FormData()
+  formulario.append('arquivo', arquivo)
+  return api('/documentos/leitura', { metodo: 'POST', formulario })
+}
+
 /** Arquivo já renomeado, como está guardado no servidor. */
 export const baixarArquivoDocumento = (id) => api(`/documentos/${id}/arquivo`, { resposta: 'blob' })
 
@@ -155,6 +162,13 @@ export const sair = () => api('/auth/logout', { metodo: 'POST', resposta: 'nada'
 export const obterUsuarioLogado = () => api('/auth/eu')
 export const trocarSenha = (senhaAtual, novaSenha) =>
   api('/auth/senha', { metodo: 'PUT', corpo: { senhaAtual, novaSenha }, resposta: 'nada' })
+
+export const pedirRedefinicaoSenha = (email) =>
+  api('/auth/esqueci-senha', { metodo: 'POST', corpo: { email }, autenticar: false })
+export const verificarLinkRedefinicao = (token) =>
+  api(`/auth/redefinir-senha?token=${encodeURIComponent(token)}`, { autenticar: false })
+export const redefinirSenha = (token, novaSenha) =>
+  api('/auth/redefinir-senha', { metodo: 'POST', corpo: { token, novaSenha }, autenticar: false, resposta: 'nada' })
 
 export const listarUsuarios = () => api('/usuarios')
 export const criarUsuario = (dados) => gravar(['usuarios'], api('/usuarios', { metodo: 'POST', corpo: dados }))
