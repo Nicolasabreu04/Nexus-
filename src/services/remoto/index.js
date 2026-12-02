@@ -163,6 +163,11 @@ export const obterUsuarioLogado = () => api('/auth/eu')
 export const trocarSenha = (senhaAtual, novaSenha) =>
   api('/auth/senha', { metodo: 'PUT', corpo: { senhaAtual, novaSenha }, resposta: 'nada' })
 
+/** O sistema ainda não tem nenhum usuário? (tela de primeiro acesso) */
+export const obterSituacaoSistema = () => api('/auth/situacao', { autenticar: false })
+export const criarPrimeiraConta = (dados) =>
+  api('/auth/primeiro-acesso', { metodo: 'POST', corpo: dados, autenticar: false })
+
 export const pedirRedefinicaoSenha = (email) =>
   api('/auth/esqueci-senha', { metodo: 'POST', corpo: { email }, autenticar: false })
 export const verificarLinkRedefinicao = (token) =>

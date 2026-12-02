@@ -48,14 +48,24 @@ export function AuthProvider({ children }) {
       .catch(() => {}) // 401 já é tratado pelo evento acima
   }, [token])
 
-  const entrar = useCallback(async (email, senha) => {
-    const resposta = await remoto.entrar(email, senha)
+  const iniciarSessao = useCallback((resposta) => {
     const nova = { token: resposta.token, expiraEm: resposta.expiraEm, usuario: resposta.usuario }
     salvarSessao(nova)
     setMotivoSaida(null)
     setSessao(nova)
     return resposta.usuario
   }, [])
+
+  const entrar = useCallback(
+    async (email, senha) => iniciarSessao(await remoto.entrar(email, senha)),
+    [iniciarSessao],
+  )
+
+  /** Primeiro acesso: cria a conta do administrador (banco sem usuários) e já entra. */
+  const criarPrimeiraConta = useCallback(
+    async (dados) => iniciarSessao(await remoto.criarPrimeiraConta(dados)),
+    [iniciarSessao],
+  )
 
   const sair = useCallback(async () => {
     if (!MODO_API) return
@@ -84,10 +94,11 @@ export function AuthProvider({ children }) {
       administrador: usuario?.perfil === 'administrador',
       motivoSaida,
       entrar,
+      criarPrimeiraConta,
       sair,
       trocarSenha,
     }
-  }, [sessao, motivoSaida, entrar, sair, trocarSenha])
+  }, [sessao, motivoSaida, entrar, criarPrimeiraConta, sair, trocarSenha])
 
   return <AuthContext value={value}>{children}</AuthContext>
 }

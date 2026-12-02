@@ -3,7 +3,7 @@
 Sistema web para **recebimento, classificação e renomeação padronizada de notas fiscais** de fornecedores.
 Projeto de Trabalho de Conclusão de Curso (Ciência da Computação).
 
-**Versão 1.1.** O projeto tem duas partes:
+**Versão 1.2.** O projeto tem duas partes:
 - **Frontend:** React + Vite, nesta pasta.
 - **Backend:** Python + FastAPI, em [`backend/`](backend/README.md).
 
@@ -72,7 +72,14 @@ npm test           # testes automatizados do frontend (Vitest)
 npm run api:test   # testes automatizados do backend (pytest)
 npm run lint       # análise estática (ESLint)
 npm run build      # versão de produção offline em dist/ (build:api para o modo servidor)
+npm run api:banco  # mostra o que está gravado no banco (usuários, notas, histórico, arquivos)
+npm run api:zerar  # recomeça do zero (com a API desligada): backup + apaga banco e arquivos
 ```
+
+**Primeiro uso:** com o banco vazio (`DADOS_DEMONSTRATIVOS=false` em `backend/.env`), a tela
+de login mostra **"Bem-vindo ao NEXUS NF"** para criar a conta do administrador.
+
+**20 notas de teste** (fictícias: XML, PDF, escaneadas e repetidas): [`exemplos/notas-teste/`](exemplos/notas-teste/LEIA-ME.md).
 
 **Usuários de demonstração do modo servidor** (fictícios):
 - `admin@nexus-nf.local` / `nexus-admin-2026`, perfil administrador;
@@ -157,7 +164,7 @@ A troca de modo acontece só na camada de serviços:
   - **Frontend** (`npm test`, 74 testes): CNPJ, máscaras e datas; nomenclatura; leitura de XML,
     PDF e chave de acesso; filtros e períodos; formulários; serviços; ZIP e índice CSV;
     contrato do fornecedor; cliente da API; componentes.
-  - **Backend** (`npm run api:test`, 158 testes):
+  - **Backend** (`npm run api:test`, 162 testes):
     - regras iguais às do frontend, com os mesmos casos (inclusive 400 combinações de layout
       comparadas com o JavaScript);
     - cadastros, documentos, lotes e ZIP, leitura de XML e PDF, **OCR de PDF escaneado**, login

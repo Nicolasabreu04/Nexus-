@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NOTA DE TESTE DO NEXUS NF — SEM VALOR FISCAL. Empresas e CNPJs fictícios. -->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe35261155666777000181550010000030451100030452" versao="4.00">
+      <ide><cUF>35</cUF><natOp>VENDA</natOp><mod>55</mod><serie>1</serie><nNF>3045</nNF>
+        <dhEmi>2026-11-12T10:00:00-03:00</dhEmi><tpNF>1</tpNF></ide>
+      <emit><CNPJ>55666777000181</CNPJ><xNome>SOFTWARE EXEMPLO TECNOLOGIA LTDA</xNome><xFant>SOFTWARE EXEMPLO</xFant></emit>
+      <dest><CNPJ>88999000000279</CNPJ><xNome>EMPRESA DESTINATARIA TESTE (TSB)</xNome></dest>
+      <det nItem="1"><prod><cProd>001</cProd><xProd>LICENÇAS DE SOFTWARE (3 PARCELAS)</xProd><qCom>1.0000</qCom>
+        <vProd>12600.00</vProd></prod></det>
+      <total><ICMSTot><vNF>12600.00</vNF></ICMSTot></total>
+      <cobr><fat><nFat>3045</nFat><vLiq>12600.00</vLiq></fat><dup><nDup>001</nDup><dVenc>2026-12-12</dVenc><vDup>4200.00</vDup></dup><dup><nDup>002</nDup><dVenc>2027-01-12</dVenc><vDup>4200.00</vDup></dup><dup><nDup>003</nDup><dVenc>2027-02-12</dVenc><vDup>4200.00</vDup></dup></cobr>
+      <pag><detPag><tPag>15</tPag><vPag>12600.00</vPag></detPag></pag>
+      <compra><xPed>4500200105</xPed></compra>
+      <infAdic><infCpl>Documento de TESTE, sem valor fiscal. Licenças de software (3 parcelas). Pedido 4500200105.</infCpl></infAdic>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00"><infProt><chNFe>35261155666777000181550010000030451100030452</chNFe></infProt></protNFe>
+</nfeProc>

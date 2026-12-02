@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NOTA DE TESTE DO NEXUS NF — SEM VALOR FISCAL. Empresas e CNPJs fictícios. -->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe26261133444555000181550010000009011100009013" versao="4.00">
+      <ide><cUF>26</cUF><natOp>VENDA</natOp><mod>55</mod><serie>1</serie><nNF>901</nNF>
+        <dhEmi>2026-11-24T10:00:00-03:00</dhEmi><tpNF>1</tpNF></ide>
+      <emit><CNPJ>33444555000181</CNPJ><xNome>MANUTENCAO PREDIAL EXEMPLO LTDA</xNome><xFant>MANUTENCAO EXEMPLO</xFant></emit>
+      <dest><CNPJ>88999000000279</CNPJ><xNome>EMPRESA DESTINATARIA TESTE (TSB)</xNome></dest>
+      <det nItem="1"><prod><cProd>001</cProd><xProd>TROCA DE LÂMPADAS</xProd><qCom>1.0000</qCom>
+        <vProd>320.00</vProd></prod></det>
+      <total><ICMSTot><vNF>320.00</vNF></ICMSTot></total>
+      <cobr><fat><nFat>901</nFat><vLiq>320.00</vLiq></fat><dup><nDup>001</nDup><dVenc>2026-12-01</dVenc><vDup>320.00</vDup></dup></cobr>
+      <pag><detPag><tPag>16</tPag><vPag>320.00</vPag></detPag></pag>
+      <compra><xPed>4500200110</xPed></compra>
+      <infAdic><infCpl>Documento de TESTE, sem valor fiscal. Troca de lâmpadas. Pedido 4500200110.</infCpl></infAdic>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00"><infProt><chNFe>26261133444555000181550010000009011100009013</chNFe></infProt></protNFe>
+</nfeProc>

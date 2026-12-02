@@ -22,6 +22,8 @@ Os arquivos ficam organizados em pastas `DOCUMENTOS/{DEPARTAMENTO}/{FILIAL}/`.
 ## 1. Entrar no sistema
 
 1. Abra o endereço informado pelo administrador (por exemplo, `http://servidor:5173`).
+   **No primeiro uso do sistema**, ainda sem nenhum usuário, aparece **"Bem-vindo ao NEXUS
+   NF"**. Quem preencher cria a conta de **administrador** e entra direto.
 2. Digite o **e-mail** e a **senha** e clique em **Entrar**.
 3. **No primeiro acesso**, o sistema pede para você criar uma senha própria: ao menos 8
    caracteres, com letras e números.

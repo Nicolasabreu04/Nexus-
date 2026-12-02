@@ -12,8 +12,10 @@ from app.esquemas.usuarios import (
     EsqueciSenhaEntrada,
     LinkRedefinicao,
     LoginEntrada,
+    PrimeiroAcessoEntrada,
     RedefinicaoEntrada,
     SessaoSaida,
+    SituacaoSistema,
     TrocaSenhaEntrada,
     UsuarioSaida,
 )
@@ -42,6 +44,23 @@ def entrar_formulario(dados: Annotated[OAuth2PasswordRequestForm, Depends()], se
     `username` e `password`). O frontend usa `/api/auth/login`; esta rota existe para o /docs."""
     resposta = autenticacao.entrar(sessao, dados.username, dados.password)
     return {"access_token": resposta.token, "token_type": "bearer"}
+
+
+@router.get("/situacao", summary="O sistema já tem usuários? (tela de primeiro acesso)")
+def situacao(sessao: SessaoDb) -> SituacaoSistema:
+    return SituacaoSistema(precisa_configurar=autenticacao.precisa_configurar(sessao))
+
+
+@router.post(
+    "/primeiro-acesso",
+    status_code=status.HTTP_201_CREATED,
+    summary="Cria a conta do administrador (só quando ainda não existe nenhum usuário)",
+    responses={409: {"model": RespostaErro, "description": "O sistema já foi configurado"}},
+)
+def primeiro_acesso(dados: PrimeiroAcessoEntrada, sessao: SessaoDb) -> SessaoSaida:
+    """A primeira conta é sempre de administrador e já sai logada. Depois disso, esta rota
+    fica bloqueada: novas contas são criadas pelo administrador em `POST /api/usuarios`."""
+    return autenticacao.criar_primeira_conta(sessao, dados.nome, dados.email, dados.cargo, dados.senha)
 
 
 @router.post(

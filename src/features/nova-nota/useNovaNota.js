@@ -22,7 +22,13 @@ import {
   referenciaDoCadastro,
 } from '../../utils/leitura/preenchimento.js'
 import { normalizarCnpj, somenteDigitos } from '../../utils/masks.js'
-import { juntarSegmentos, montarPastaDestino, montarSegmentosNomenclatura, padronizarFornecedor } from '../../utils/nomenclatura.js'
+import {
+  avisoFornecedorLongo,
+  juntarSegmentos,
+  montarPastaDestino,
+  montarSegmentosNomenclatura,
+  padronizarFornecedor,
+} from '../../utils/nomenclatura.js'
 import { validarCnpj } from '../../utils/validators.js'
 
 /** Compara o que foi digitado com o que está gravado na chave de acesso. */
@@ -266,7 +272,8 @@ export function useNovaNota() {
       separador: modeloNomenclatura?.separador ?? '-',
       nomePadronizado,
       fornecedorCadastrado,
-      valido: form.formState.isValid && nomenclaturaCompleta && Boolean(layout.dados),
+      avisoFornecedor: avisoFornecedorLongo(nomePadronizado),
+      valido: form.formState.isValid && nomenclaturaCompleta && Boolean(layout.dados) && !avisoFornecedorLongo(nomePadronizado),
     },
     documentoRegistrado,
     processando,

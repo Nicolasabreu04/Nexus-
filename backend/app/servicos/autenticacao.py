@@ -8,11 +8,11 @@
 
 from datetime import timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import obter_configuracoes
-from app.core.erros import ErroDeNegocio, MuitasTentativas, NaoAutenticado
+from app.core.erros import ConflitoDeDados, ErroDeNegocio, MuitasTentativas, NaoAutenticado
 from app.core.seguranca import (
     HASH_FICTICIO,
     gerar_hash_senha,
@@ -95,3 +95,37 @@ def trocar_senha(sessao: Session, usuario: Usuario, senha_atual: str, nova_senha
     usuario.deve_trocar_senha = False
     encerrar_sessoes(sessao, usuario.id, exceto_token=token_atual)  # outros computadores precisam entrar de novo
     sessao.commit()
+
+
+# ---------- Primeiro acesso ----------
+
+
+def precisa_configurar(sessao: Session) -> bool:
+    """Ainda não existe nenhum usuário: a tela de login oferece criar a conta do administrador."""
+    return sessao.scalar(select(func.count()).select_from(Usuario)) == 0
+
+
+def criar_primeira_conta(sessao: Session, nome: str, email: str, cargo: str | None, senha: str) -> SessaoSaida:
+    """Cria o PRIMEIRO usuário (sempre administrador) e já entra no sistema.
+
+    Só funciona com o banco vazio: depois disso, novas contas são criadas pelo
+    administrador na tela Usuários. Assim ninguém consegue se cadastrar sozinho
+    num sistema que já está em uso.
+    """
+    if not precisa_configurar(sessao):
+        raise ConflitoDeDados("O sistema já tem um administrador. Entre com a sua conta ou peça acesso a ele.")
+    validar_forca_senha(senha, campo="senha")
+    sessao.add(
+        Usuario(
+            nome=nome,
+            email=email.strip().lower(),
+            cargo=cargo,
+            perfil="administrador",
+            senha_hash=gerar_hash_senha(senha),
+            ativo=True,
+            deve_trocar_senha=False,
+            tentativas_falhas=0,
+        )
+    )
+    sessao.commit()
+    return entrar(sessao, email, senha)

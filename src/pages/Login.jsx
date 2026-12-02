@@ -7,9 +7,17 @@ import { Field } from '../components/ui/Field.jsx'
 import { Input } from '../components/ui/Input.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { usePreferencias } from '../hooks/usePreferencias.js'
+import { PrimeiroAcesso } from '../features/conta/PrimeiroAcesso.jsx'
+import { useServico } from '../hooks/useServico.js'
 import { ErroDeNegocio } from '../services/api/erros.js'
+import * as remoto from '../services/remoto/index.js'
 
-/** Tela de login (modo servidor). No modo offline não há login: vai direto ao sistema. */
+const semServidor = () => Promise.resolve(null)
+
+/**
+ * Tela de login (modo servidor). No modo offline não há login: vai direto ao sistema.
+ * Sem nenhum usuário cadastrado, mostra o primeiro acesso (criar a conta do administrador).
+ */
 export default function Login() {
   const { autenticado, entrar, motivoSaida, modoServidor } = useAuth()
   const { preferencias } = usePreferencias()
@@ -22,8 +30,11 @@ export default function Login() {
   const [mostrarSenha, setMostrarSenha] = useState(false)
   const [erro, setErro] = useState(null)
   const [entrando, setEntrando] = useState(false)
+  // Sistema sem nenhum usuário: mostra a criação da conta do administrador.
+  const situacao = useServico(modoServidor ? remoto.obterSituacaoSistema : semServidor)
 
   if (!modoServidor || autenticado) return <Navigate to={destino} replace />
+  if (situacao.dados?.precisaConfigurar) return <PrimeiroAcesso />
 
   async function enviar(evento) {
     evento.preventDefault()

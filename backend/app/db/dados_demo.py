@@ -93,7 +93,7 @@ def criar_primeiro_administrador(sessao: Session) -> bool:
     if not _vazia(sessao, Usuario):
         return False
     if not (config.admin_email and config.admin_senha):
-        aviso.warning("Nenhum usuário cadastrado: defina ADMIN_EMAIL e ADMIN_SENHA no .env e reinicie a API.")
+        aviso.warning("Nenhum usuário cadastrado: crie a conta do administrador na tela de login (primeiro acesso).")
         return False
     validar_forca_senha(config.admin_senha, campo="ADMIN_SENHA")
     dados = {

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NOTA DE TESTE DO NEXUS NF — SEM VALOR FISCAL. Empresas e CNPJs fictícios. -->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe132611AB1CD2EF000170550010000012901100012906" versao="4.00">
+      <ide><cUF>13</cUF><natOp>VENDA</natOp><mod>55</mod><serie>1</serie><nNF>1290</nNF>
+        <dhEmi>2026-11-14T10:00:00-03:00</dhEmi><tpNF>1</tpNF></ide>
+      <emit><CNPJ>AB1CD2EF000170</CNPJ><xNome>ALFA TRANSPORTES EXEMPLO LTDA</xNome><xFant>ALFA TRANSPORTES</xFant></emit>
+      <dest><CNPJ>88999000000279</CNPJ><xNome>EMPRESA DESTINATARIA TESTE (TSB)</xNome></dest>
+      <det nItem="1"><prod><cProd>001</cProd><xProd>FRETE DE MERCADORIAS</xProd><qCom>1.0000</qCom>
+        <vProd>2350.00</vProd></prod></det>
+      <total><ICMSTot><vNF>2350.00</vNF></ICMSTot></total>
+      <cobr><fat><nFat>1290</nFat><vLiq>2350.00</vLiq></fat><dup><nDup>001</nDup><dVenc>2026-12-01</dVenc><vDup>2350.00</vDup></dup></cobr>
+      <pag><detPag><tPag>16</tPag><vPag>2350.00</vPag></detPag></pag>
+      <compra><xPed>4500200106</xPed></compra>
+      <infAdic><infCpl>Documento de TESTE, sem valor fiscal. Frete de mercadorias. Pedido 4500200106.</infCpl></infAdic>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00"><infProt><chNFe>132611AB1CD2EF000170550010000012901100012906</chNFe></infProt></protNFe>
+</nfeProc>

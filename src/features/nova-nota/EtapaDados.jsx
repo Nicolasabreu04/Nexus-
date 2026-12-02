@@ -126,10 +126,11 @@ export function EtapaDados({ nota }) {
               autoComplete="off"
               acessorio={marca('fornecedor')}
               hint={
-                previa.nomePadronizado &&
+                previa.avisoFornecedor ??
+                (previa.nomePadronizado &&
                 (previa.fornecedorCadastrado
                   ? `Fornecedor cadastrado · na nomenclatura: ${previa.nomePadronizado}`
-                  : `Novo fornecedor · na nomenclatura: ${previa.nomePadronizado}`)
+                  : `Novo fornecedor · na nomenclatura: ${previa.nomePadronizado}`))
               }
               required
             />

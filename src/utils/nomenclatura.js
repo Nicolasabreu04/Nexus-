@@ -113,6 +113,15 @@ export function descreverLayout(modelo = MODELO_NOMENCLATURA_PADRAO) {
   return `${partes.join(modelo.separador)}.ext`
 }
 
+/** Limite do nome padronizado do fornecedor no nome do arquivo (o mesmo do cadastro e da API). */
+export const LIMITE_FORNECEDOR = 20
+
+/** Mensagem quando um fornecedor sem cadastro gera um nome longo demais para o arquivo. */
+export const avisoFornecedorLongo = (nomePadronizado) =>
+  nomePadronizado.length > LIMITE_FORNECEDOR
+    ? `O nome "${nomePadronizado}" passa de ${LIMITE_FORNECEDOR} letras. Abrevie o nome do fornecedor ou cadastre-o em Fornecedores.`
+    : null
+
 /** Pasta prevista para o documento: /DOCUMENTOS/{AREA}/{FILIAL}/ */
 export function montarPastaDestino({ departamento, filial }) {
   return `/DOCUMENTOS/${departamento || '—'}/${filial || '—'}/`

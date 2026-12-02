@@ -14,7 +14,12 @@ import { lerDocumentoFiscal } from '../../services/leituraDocumentoService.js'
 import { obterModeloNomenclatura } from '../../services/nomenclaturaService.js'
 import { baixarBlob } from '../../utils/download.js'
 import { contarOrigens, montarPreenchimento, paraDadosDaNota } from '../../utils/leitura/preenchimento.js'
-import { juntarSegmentos, montarSegmentosNomenclatura, padronizarFornecedor } from '../../utils/nomenclatura.js'
+import {
+  avisoFornecedorLongo,
+  juntarSegmentos,
+  montarSegmentosNomenclatura,
+  padronizarFornecedor,
+} from '../../utils/nomenclatura.js'
 
 /** Limite de arquivos por lote (o mesmo da API: MAXIMO_ARQUIVOS_POR_LOTE). */
 export const MAXIMO_POR_LOTE = 50
@@ -117,6 +122,8 @@ export function useLote() {
       const nomePrevisto = juntarSegmentos(segmentos, item.extensao, layout.dados ?? undefined)
       const validacao = notaFiscalSchema.safeParse(item.valores)
       const erros = validacao.success ? [] : validacao.error.issues.map((issue) => issue.message)
+      const avisoFornecedor = avisoFornecedorLongo(nomePadronizado)
+      if (avisoFornecedor) erros.push(avisoFornecedor)
 
       // Duplicidade: com notas já registradas e com as anteriores deste mesmo lote.
       const chave = item.leitura?.chaveAcesso

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NOTA DE TESTE DO NEXUS NF — SEM VALOR FISCAL. Empresas e CNPJs fictícios. -->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe26261111222333000181550010000102311100102310" versao="4.00">
+      <ide><cUF>26</cUF><natOp>VENDA</natOp><mod>55</mod><serie>1</serie><nNF>10231</nNF>
+        <dhEmi>2026-11-03T10:00:00-03:00</dhEmi><tpNF>1</tpNF></ide>
+      <emit><CNPJ>11222333000181</CNPJ><xNome>PAPELARIA EXEMPLO COMERCIO LTDA</xNome><xFant>PAPELARIA EXEMPLO</xFant></emit>
+      <dest><CNPJ>88999000000198</CNPJ><xNome>EMPRESA DESTINATARIA TESTE (TSA)</xNome></dest>
+      <det nItem="1"><prod><cProd>001</cProd><xProd>PAPEL A4 E MATERIAL DE ESCRITÓRIO</xProd><qCom>1.0000</qCom>
+        <vProd>1450.00</vProd></prod></det>
+      <total><ICMSTot><vNF>1450.00</vNF></ICMSTot></total>
+      <cobr><fat><nFat>10231</nFat><vLiq>1450.00</vLiq></fat><dup><nDup>001</nDup><dVenc>2026-12-03</dVenc><vDup>1450.00</vDup></dup></cobr>
+      <pag><detPag><tPag>15</tPag><vPag>1450.00</vPag></detPag></pag>
+      <compra><xPed>4500200101</xPed></compra>
+      <infAdic><infCpl>Documento de TESTE, sem valor fiscal. Papel A4 e material de escritório. Pedido 4500200101.</infCpl></infAdic>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00"><infProt><chNFe>26261111222333000181550010000102311100102310</chNFe></infProt></protNFe>
+</nfeProc>

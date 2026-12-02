@@ -1,0 +1,72 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 851 >>
+stream
+BT
+/F1 11 Tf
+14 TL
+50 790 Td
+/F1 14 Tf
+(DANFE - DOCUMENTO AUXILIAR DA NOTA FISCAL ELETRONICA \(TESTE - SEM VALOR FISCAL\)) Tj
+T*
+/F1 11 Tf
+(RECEBEMOS DE TELECOM EXEMPLO S.A. OS PRODUTOS E/OU SERVICOS CONSTANTES DA NOTA FISCAL INDICADA AO LADO) Tj
+T*
+/F1 11 Tf
+(Emitente: TELECOM EXEMPLO S.A.) Tj
+T*
+/F1 11 Tf
+(CNPJ: 44.555.666/0001-81) Tj
+T*
+/F1 11 Tf
+(NF-e No 000.077.815 Serie 1) Tj
+T*
+/F1 11 Tf
+(Chave de acesso: 3526 1144 5556 6600 0181 5500 1000 0778 1511 0077 8153) Tj
+T*
+/F1 11 Tf
+(Destinatario: EMPRESA DESTINATARIA TESTE \(TSB\)   CNPJ: 88.999.000/0002-79) Tj
+T*
+/F1 11 Tf
+(Data da Emissao: 11/11/2026) Tj
+T*
+/F1 11 Tf
+(Descricao: Telefonia fixa — novembro) Tj
+T*
+/F1 11 Tf
+(Valor total da nota: R$ 899,90) Tj
+T*
+/F1 11 Tf
+(Vencimento: 11/12/2026 - Boleto bancario) Tj
+T*
+/F1 11 Tf
+(Documento gerado para testes do sistema NEXUS NF.) Tj
+T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001143 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1240
+%%EOF

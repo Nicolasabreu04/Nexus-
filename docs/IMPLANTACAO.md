@@ -58,9 +58,16 @@ PASTA_ARQUIVOS=./armazenamento      # pode ser outro disco, ex.: D:/NEXUS-NF/arq
 CORS_ORIGENS=http://localhost:5173
 ```
 
-Ao subir pela primeira vez, a API cria o banco e o administrador. Depois disso, o
-administrador cadastra as filiais, os fornecedores (com CNPJ e contrato) e os usuários pela
-própria tela.
+Ao subir pela primeira vez, a API cria o banco vazio. Há duas formas de criar o
+administrador:
+- **pela tela:** abra o sistema e preencha **"Bem-vindo ao NEXUS NF"** (primeiro acesso).
+  Essa opção só aparece enquanto não existe nenhum usuário, e não precisa de `ADMIN_EMAIL`
+  nem de `ADMIN_SENHA`;
+- **pelo `.env`:** preencha `ADMIN_EMAIL` e `ADMIN_SENHA`, e o administrador é criado ao
+  subir a API.
+
+Depois disso, o administrador cadastra as filiais, os fornecedores (com CNPJ e contrato) e os
+usuários pela própria tela.
 
 > **Atenção:** com `DADOS_DEMONSTRATIVOS=true` (o padrão), o sistema cria usuários de
 > demonstração com senhas conhecidas. Não use esse modo com dados reais.
@@ -129,6 +136,16 @@ npm run api:backup
 2. Copie `banco/nexus-nf.db` de dentro do ZIP para `backend/dados/`.
 3. Copie o conteúdo de `armazenamento/` para a pasta de arquivos.
 4. Ligue o sistema de novo.
+
+### Recomeçar do zero e conferir o banco
+
+```powershell
+npm run api:zerar   # com a API DESLIGADA: faz backup e apaga banco, arquivos e e-mails
+npm run api:banco   # mostra usuários, notas, histórico e arquivos guardados (pode rodar com a API ligada)
+```
+
+Para ver as tabelas com mais detalhe, instale o **DB Browser for SQLite**
+(`winget install DBBrowserForSQLite.DBBrowserForSQLite`) e abra `backend/dados/nexus-nf.db`.
 
 ## 7. PostgreSQL (opcional, para muitos usuários)
 

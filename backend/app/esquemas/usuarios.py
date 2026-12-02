@@ -57,6 +57,17 @@ class SessaoSaida(ModeloApi):
     usuario: UsuarioSaida
 
 
+class SituacaoSistema(ModeloApi):
+    precisa_configurar: bool  # nenhum usuário ainda: a tela oferece criar a conta do administrador
+
+
+class PrimeiroAcessoEntrada(ModeloApi):
+    nome: texto("o seu nome", 2, 120)
+    email: Email
+    cargo: Cargo = None
+    senha: str
+
+
 class EsqueciSenhaEntrada(ModeloApi):
     email: Email
 

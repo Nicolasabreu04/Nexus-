@@ -30,6 +30,8 @@ copy .env.example .env                                # opcional: os padrões j�
 | `npm run api` | Sobe a API em http://localhost:8000. Ela reinicia sozinha ao salvar um arquivo. |
 | `npm run api:test` | Roda os testes automatizados (pytest). |
 | `npm run api:lint` | Verifica estilo e erros comuns do código (ruff). |
+| `npm run api:banco` | Mostra no terminal o que está gravado: usuários, notas, histórico e arquivos guardados |
+| `npm run api:zerar` | Recomeça do zero: faz backup e apaga banco, arquivos e e-mails. Só com a API desligada |
 | `npm run api:ocr` | Confere o OCR e baixa o idioma português do Tesseract, se faltar |
 | `npm run api:backup` | Gera um ZIP com o banco e todos os arquivos renomeados em `backend/backups/`. Pode rodar com a API ligada. Ver [Instalação e manutenção](../docs/IMPLANTACAO.md) |
 
@@ -180,6 +182,7 @@ PDF não tem texto.
 
 | `GET /api/dashboard/resumo` | Visão Geral: indicadores com comparativo, gráfico dos últimos 6 meses, departamentos, pendências e atividades recentes |
 | `GET /api/notificacoes` · `POST /api/notificacoes/lidas` · `POST /api/notificacoes/lidas/todas` | Notificações calculadas a partir dos documentos, com leitura guardada por usuário |
+| `GET /api/auth/situacao` · `POST /api/auth/primeiro-acesso` | Primeiro uso: com o banco sem usuários, cria a conta do administrador e já entra. Depois disso, fica bloqueada |
 | `POST /api/auth/esqueci-senha` · `GET/POST /api/auth/redefinir-senha` | "Esqueci a senha": envia um link por e-mail, válido por 30 minutos e uma única vez. A resposta não revela se o e-mail existe; limite de 3 pedidos por hora |
 | `POST /api/auth/login` · `GET /api/auth/eu` · `POST /api/auth/logout` · `PUT /api/auth/senha` | Login, usuário logado, saída e troca da própria senha |
 | `GET/POST /api/usuarios` · `PUT /api/usuarios/{id}` · `PATCH /api/usuarios/{id}/status` | Cadastro de usuários (somente administrador) |
